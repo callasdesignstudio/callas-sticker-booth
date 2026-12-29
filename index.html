@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CALLAS DESIGN — Sticker Nama Sekolah Customizer & Booth Portal</title>
+  <title>CALLAS DESIGN — Name Sticker Customiser</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1577,15 +1577,16 @@
       }
 
       document.getElementById('stepCartoonCard')?.classList.toggle('hidden', isTrans);
+      document.getElementById('stepColorCard')?.classList.toggle('hidden', isTrans);
       document.getElementById('line3InputWrapper')?.classList.toggle('hidden', !isTrans);
       const hint = document.getElementById('step1SizeHint');
-      if (hint) hint.textContent = isTrans ? 'Transparent • Teks Sahaja' : 'Saiz: 3cm × 1cm';
+      if (hint) hint.textContent = isTrans ? 'Transparent • Teks Hitam Sahaja' : 'Saiz: 3cm × 1cm';
 
-      if (isTrans && !state.packageId.startsWith('transparent-')) {
-        state.packageId = 'transparent-1line';
-        if (state.textColor.toLowerCase() === '#ffffff') {
-          state.textColor = '#0F172A';
+      if (isTrans) {
+        if (!state.packageId.startsWith('transparent-')) {
+          state.packageId = 'transparent-1line';
         }
+        state.textColor = '#0F172A';
       } else if (!isTrans && state.packageId.startsWith('transparent-')) {
         state.packageId = 'cartoon-50';
       }
@@ -2314,6 +2315,7 @@
       const singleW = 900;
       const singleH = 300;
       const previewToCanvas = singleW / 330;
+      const isTrans = (designObj.stickerType || state.stickerType) === 'TRANSPARENT';
       const canvas = document.createElement('canvas');
       canvas.width = singleW;
       canvas.height = fourUp ? (singleH * 4 + 90) : singleH;
@@ -2325,6 +2327,91 @@
           await document.fonts.load(`700 48px "${fontId}"`);
           await document.fonts.ready;
         } catch (_) {}
+      }
+
+      if (isTrans) {
+        const drawOneTransparentSticker = (stripOffsetY) => {
+          const w = singleW;
+          const h = singleH;
+          const text = (designObj.childName || 'Sora').trim();
+          const textLine2 = (designObj.childNameLine2 || '').trim();
+          const textLine3 = (designObj.childNameLine3 || '').trim();
+          const lineCount = 1 + (textLine2 ? 1 : 0) + (textLine3 ? 1 : 0);
+
+          const scaleRatio = (Number(designObj.fontScale) || 100) / 100;
+          const line2ScaleRatio = (Number(designObj.fontScaleLine2) || 100) / 100;
+          const textShiftX = (Number(designObj.textOffsetX) || 0) * previewToCanvas;
+          const textShiftY = (Number(designObj.textOffsetY) || 0) * previewToCanvas;
+
+          const baseRem = lineCount === 1 ? 1.85 : (lineCount === 2 ? 1.35 : 1.05);
+          const fontPx1 = Math.round(baseRem * 16 * previewToCanvas * scaleRatio);
+          const fontPx23 = Math.round(0.9 * 16 * previewToCanvas * line2ScaleRatio);
+          const maxTextWidth = w - Math.round(32 * previewToCanvas);
+          const centerX = (w / 2) + textShiftX;
+          const centerY = stripOffsetY + (h / 2) + textShiftY;
+
+          const wrapCanvasLines = (rawStr, maxW) => {
+            const words = rawStr.split(/\s+/).filter(Boolean);
+            if (words.length === 0) return [];
+            const lines = [];
+            let current = '';
+            for (const word of words) {
+              const candidate = current ? `${current} ${word}` : word;
+              if (ctx.measureText(candidate).width <= maxW) {
+                current = candidate;
+              } else {
+                if (current) lines.push(current);
+                current = word;
+              }
+            }
+            if (current) lines.push(current);
+            return lines;
+          };
+
+          ctx.save();
+          ctx.fillStyle = designObj.textColor || '#0F172A';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const blocks = [];
+          ctx.font = `700 ${fontPx1}px "${fontId}", "Fredoka", sans-serif`;
+          wrapCanvasLines(text, maxTextWidth).forEach(ln => {
+            blocks.push({ text: ln, font: ctx.font, lineH: fontPx1 * 1.1 });
+          });
+
+          if (textLine2) {
+            ctx.font = `600 ${fontPx23}px "${fontId}", "Fredoka", sans-serif`;
+            wrapCanvasLines(textLine2, maxTextWidth).forEach(ln => {
+              blocks.push({ text: ln, font: ctx.font, lineH: fontPx23 * 1.12 });
+            });
+          }
+
+          if (textLine3) {
+            ctx.font = `600 ${fontPx23}px "${fontId}", "Fredoka", sans-serif`;
+            wrapCanvasLines(textLine3, maxTextWidth).forEach(ln => {
+              blocks.push({ text: ln, font: ctx.font, lineH: fontPx23 * 1.12 });
+            });
+          }
+
+          const totalH = blocks.reduce((sum, b) => sum + b.lineH, 0);
+          let curY = centerY - totalH / 2;
+          for (const b of blocks) {
+            ctx.font = b.font;
+            ctx.fillText(b.text, centerX, curY + b.lineH / 2);
+            curY += b.lineH;
+          }
+          ctx.restore();
+        };
+
+        if (fourUp) {
+          for (let i = 0; i < 4; i++) {
+            drawOneTransparentSticker(i * (singleH + 22));
+          }
+        } else {
+          drawOneTransparentSticker(0);
+        }
+
+        return canvas.toDataURL('image/png');
       }
 
       const charItem = resolveCharacterForDesign(designObj);
@@ -2341,9 +2428,47 @@
       }
 
       const drawOneSticker = (stripOffsetY) => {
-        const borderW = Math.round(4 * previewToCanvas);
+        const isTrans = (designObj.stickerType || state.stickerType) === 'TRANSPARENT';
         const w = singleW;
         const h = singleH;
+
+        ctx.save();
+        ctx.translate(0, stripOffsetY);
+
+        if (isTrans) {
+          const text = (designObj.childName || 'Sora').trim();
+          const textLine2 = (designObj.childNameLine2 || '').trim();
+          const textLine3 = (designObj.childNameLine3 || '').trim();
+          const lines = [text, textLine2, textLine3].filter(Boolean);
+          const scaleRatio = (Number(designObj.fontScale) || 100) / 100;
+          const line2ScaleRatio = (Number(designObj.fontScaleLine2) || 100) / 100;
+          const textShiftX = (Number(designObj.textOffsetX) || 0) * previewToCanvas;
+          const textShiftY = (Number(designObj.textOffsetY) || 0) * previewToCanvas;
+
+          const baseRem = lines.length === 1 ? 1.85 : (lines.length === 2 ? 1.35 : 1.05);
+          const line1Px = Math.round(baseRem * 16 * previewToCanvas * scaleRatio);
+          const line2Px = Math.round(0.9 * 16 * previewToCanvas * line2ScaleRatio);
+
+          ctx.fillStyle = '#0F172A';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const lineHeights = lines.map((_, idx) => (idx === 0 ? line1Px : line2Px) * 1.15);
+          const totalH = lineHeights.reduce((a, b) => a + b, 0);
+          let curY = (h / 2) + textShiftY - totalH / 2;
+
+          lines.forEach((ln, idx) => {
+            const px = idx === 0 ? line1Px : line2Px;
+            ctx.font = `${idx === 0 ? 700 : 600} ${px}px "${fontId}", "Fredoka", sans-serif`;
+            ctx.fillText(ln, (w / 2) + textShiftX, curY + lineHeights[idx] / 2);
+            curY += lineHeights[idx];
+          });
+
+          ctx.restore();
+          return;
+        }
+
+        const borderW = Math.round(4 * previewToCanvas);
         const radius = h / 2;
 
         ctx.save();
@@ -2498,8 +2623,11 @@
       };
 
       if (fourUp) {
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const isTrans = (designObj.stickerType || state.stickerType) === 'TRANSPARENT';
+        if (!isTrans) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
         for (let i = 0; i < 4; i++) {
           drawOneSticker(i * (singleH + 22));
         }
@@ -2513,11 +2641,14 @@
     async function downloadCurrentPreviewPNG() {
       const snap = getCurrentDesignSnapshot();
       const dataUrl = await renderStickerToCanvas(snap, false);
+      const isTrans = (snap.stickerType || state.stickerType) === 'TRANSPARENT';
       const link = document.createElement('a');
-      link.download = `CALLAS-${snap.childName.replace(/\s+/g, '-')}-3x1cm.png`;
+      link.download = isTrans
+        ? `CALLAS-${snap.childName.replace(/\s+/g, '-')}-TRANSPARENT.png`
+        : `CALLAS-${snap.childName.replace(/\s+/g, '-')}-3x1cm.png`;
       link.href = dataUrl;
       link.click();
-      showToast('Contoh sticker (3cm × 1cm) berjaya disimpan!', 'success');
+      showToast(isTrans ? 'Contoh sticker Transparent berjaya disimpan!' : 'Contoh sticker (3cm × 1cm) berjaya disimpan!', 'success');
     }
 
     async function downloadOrderPrintFile(orderCode, designIdx = 0, fourUp = false) {
