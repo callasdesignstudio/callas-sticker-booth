@@ -1,0 +1,3116 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALLAS DESIGN — Sticker Nama Sekolah Customizer & Booth Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Bangers&family=Comic+Neue:wght@700&family=Fredoka:wght@500;600;700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #fdf8fa;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-sticker {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+    .cartoon-stage-bg {
+      background-color: #fff5f8;
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(251, 207, 232, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(254, 240, 138, 0.55) 0%, transparent 45%),
+        radial-gradient(#f472b6 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 18px 18px;
+    }
+    /* Pill capsule die-cut sticker locked to 3cm x 1cm (3:1 ratio) */
+    .sticker-diecut-wrapper {
+      filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.14));
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .sticker-diecut-wrapper:hover {
+      transform: scale(1.015);
+    }
+    .sticker-pill-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-radius: 9999px;
+      border: 4px solid #ffffff;
+      padding: 4px;
+      aspect-ratio: 3 / 1;
+      width: 100%;
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.35);
+    }
+    .sticker-pill-dashed {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      border: 2.5px dashed rgba(255, 255, 255, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 16px;
+    }
+    .mascot-pop-left {
+      margin-left: -10px;
+      margin-top: -8px;
+      margin-bottom: -8px;
+      filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.18));
+    }
+    .mascot-pop-right {
+      margin-right: -10px;
+      margin-top: -8px;
+      margin-bottom: -8px;
+      filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.18));
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-pink-200 selection:text-pink-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-pink-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 via-rose-500 to-amber-400 flex items-center justify-center text-white shadow-md shadow-pink-200 shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-sticker font-bold text-lg sm:text-xl text-slate-900 leading-tight tracking-tight">CALLAS DESIGN</h1>
+            <span id="cloudStatusBadge" class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Connecting...
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">Custom Name Stickers</p>
+        </div>
+      </div>
+
+      <!-- View Switcher -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/70 w-full sm:w-auto justify-between sm:justify-start">
+        <button id="navCustomizeBtn" onclick="switchMainView('customize')" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-pink-600 shadow-sm">
+          ✨ Customize
+        </button>
+        <button id="navTrackBtn" onclick="switchMainView('track')" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+          🔍 Semak Status
+        </button>
+        <button id="navAdminBtn" onclick="switchMainView('admin')" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5">
+          <span>🔒 Booth Staff</span>
+          <span id="adminPendingBadge" class="px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-pink-600 text-white">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-7">
+
+    <!-- =========================================================
+         VIEW 1: CUSTOMER CUSTOMIZER & ORDER FLOW
+    ========================================================= -->
+    <section id="viewCustomize" class="animate-fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: LIVE STICKER PREVIEW STAGE -->
+        <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-3">
+          <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-pink-100">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-3">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-pink-600 bg-pink-50 px-3 py-1 rounded-full">
+                  PREVIEW
+                </span>
+                <span class="text-[11px] font-extrabold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+                  📏 Max 3cm × 1cm
+                </span>
+              </div>
+              <span id="previewDesignSummaryPill" class="text-[11px] font-bold text-slate-500">
+                50 pcs (Maks 2 Design)
+              </span>
+            </div>
+
+            <!-- Interactive Sticker Stage -->
+            <div id="stickerPreviewStage" class="cartoon-stage-bg rounded-2xl p-4 sm:p-6 min-h-[245px] sm:min-h-[275px] flex flex-col items-center justify-center border border-pink-100 shadow-inner relative transition-all">
+              <!-- Dynamic Sticker Container -->
+              <div id="liveStickerRender" class="w-full flex flex-col items-center justify-center gap-3 transition-all duration-200">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Preview Action Controls -->
+            <div class="mt-3.5 flex items-center justify-between gap-2">
+              <button type="button" onclick="toggleMascotSide()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-[0.98] text-slate-700 text-xs font-bold border border-slate-200 flex items-center justify-center gap-1.5 transition">
+                <span>⇄</span> Tukar Posisi Kartun (<span id="mascotSideLabel">Kiri</span>)
+              </button>
+              <button type="button" onclick="downloadCurrentPreviewPNG()" class="py-2.5 px-3.5 rounded-xl bg-pink-50 hover:bg-pink-100 active:scale-[0.98] text-pink-700 text-xs font-bold border border-pink-200 flex items-center justify-center gap-1.5 transition">
+                <span>⬇</span> Simpan Contoh
+              </button>
+            </div>
+          </div>
+
+          <!-- WhatsApp Contact & Info Strip -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">💬</span>
+              <div>
+                <div class="font-bold text-slate-800">Pertanyaan • Pre-Order 1–3 Hari</div>
+                <div class="text-[11px] text-slate-500">WhatsApp: 014-871 1077</div>
+              </div>
+            </div>
+            <a href="https://wa.me/60148711077" target="_blank" rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-[11px] shadow-xs transition inline-flex items-center gap-1">
+              <span>💬</span> WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: STEP-BY-STEP CUSTOMIZATION FORM -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- STEP 1: PILIH KUANTITI STICKER -->
+          <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-pink-100">
+            <div class="flex items-center justify-between gap-2 mb-3.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-pink-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+                <h2 class="font-bold text-base sm:text-lg text-slate-900">Pilih Jenis &amp; Kuantiti Sticker</h2>
+              </div>
+              <span id="step1SizeHint" class="text-[11px] font-bold text-slate-500">Saiz: 3cm × 1cm</span>
+            </div>
+
+            <!-- Sticker Type Toggle -->
+            <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+              <button type="button" id="typeCartoonBtn" onclick="selectStickerType('CARTOON')"
+                class="p-2.5 rounded-2xl border-2 border-pink-500 bg-pink-50/70 text-xs font-extrabold text-pink-700 transition">
+                🎨 Kartun (3cm × 1cm)
+              </button>
+              <button type="button" id="typeTransparentBtn" onclick="selectStickerType('TRANSPARENT')"
+                class="p-2.5 rounded-2xl border-2 border-slate-200 hover:border-pink-200 bg-white text-xs font-extrabold text-slate-700 transition">
+                ✨ Transparent (Teks Sahaja)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="packageGrid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- STEP 2: NAMA, FONT & SAIZ TULISAN -->
+          <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-pink-100 space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-pink-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+              <h2 class="font-bold text-base sm:text-lg text-slate-900">Masukkan Nama, Font &amp; Saiz Tulisan</h2>
+            </div>
+
+            <!-- Name Input -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="childNameInput" class="text-xs font-bold text-slate-700">Nama Baris 1 <span class="text-rose-500">*</span></label>
+                <span id="charCount" class="text-[11px] font-semibold text-slate-400">4 / 26 huruf</span>
+              </div>
+              <input id="childNameInput" type="text" maxlength="26" value="Sora" placeholder="Contoh: Sora / Muhammad Adam"
+                oninput="handleNameChange(this.value)"
+                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-pink-500 focus:ring-4 focus:ring-pink-100 outline-none text-base font-bold text-slate-800 transition" />
+              <div class="mt-2.5 bg-slate-50/80 rounded-2xl p-2.5 border border-slate-100">
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="fontSizeSlider" class="text-[11px] font-bold text-slate-600">Saiz Tulisan Baris 1</label>
+                  <span id="fontSizeValueLabel" class="text-[11px] font-extrabold text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full">100% (Normal)</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <button type="button" onclick="stepFontSize(-10)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0">A-</button>
+                  <input id="fontSizeSlider" type="range" min="65" max="200" step="5" value="100"
+                    oninput="handleFontSizeChange(this.value)"
+                    class="flex-1 accent-pink-600 cursor-pointer h-1.5 bg-pink-100 rounded-lg" />
+                  <button type="button" onclick="stepFontSize(10)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0">A+</button>
+                  <button type="button" onclick="handleFontSizeChange(100)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[10px] font-bold text-slate-600 shrink-0">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Line 2 Input -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="childNameLine2Input" class="text-xs font-bold text-slate-700">Baris 2 <span class="text-[11px] font-normal text-slate-400">(Pilihan / Optional — cth: Kelas / Nama Penuh)</span></label>
+                <span id="charCountLine2" class="text-[11px] font-semibold text-slate-400">0 / 28 huruf</span>
+              </div>
+              <input id="childNameLine2Input" type="text" maxlength="28" value="" placeholder="Contoh: 1 Bestari / Binti Ahmad (Kosongkan jika 1 baris)"
+                oninput="handleLine2Change(this.value)"
+                class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-pink-500 focus:ring-4 focus:ring-pink-100 outline-none text-sm font-bold text-slate-800 transition" />
+              <div class="mt-2.5 bg-slate-50/80 rounded-2xl p-2.5 border border-slate-100">
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="fontSizeLine2Slider" class="text-[11px] font-bold text-slate-600">Saiz Tulisan Baris 2</label>
+                  <span id="fontSizeLine2ValueLabel" class="text-[11px] font-extrabold text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full">100% (Normal)</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <button type="button" onclick="stepLine2FontSize(-10)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0">A-</button>
+                  <input id="fontSizeLine2Slider" type="range" min="60" max="200" step="5" value="100"
+                    oninput="handleLine2FontSizeChange(this.value)"
+                    class="flex-1 accent-pink-600 cursor-pointer h-1.5 bg-pink-100 rounded-lg" />
+                  <button type="button" onclick="stepLine2FontSize(10)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0">A+</button>
+                  <button type="button" onclick="handleLine2FontSizeChange(100)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[10px] font-bold text-slate-600 shrink-0">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Line 3 Input (Transparent 2-3 Lines) -->
+            <div id="line3InputWrapper" class="hidden">
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="childNameLine3Input" class="text-xs font-bold text-slate-700">Baris 3 <span class="text-[11px] font-normal text-slate-400">(Pilihan — untuk pakej 2–3 baris)</span></label>
+                <span id="charCountLine3" class="text-[11px] font-semibold text-slate-400">0 / 28 huruf</span>
+              </div>
+              <input id="childNameLine3Input" type="text" maxlength="28" value="" placeholder="Contoh: SK Sri Aman / No. Tel"
+                oninput="handleLine3Change(this.value)"
+                class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-pink-500 focus:ring-4 focus:ring-pink-100 outline-none text-sm font-bold text-slate-800 transition" />
+            </div>
+
+            <!-- Font Family Picker -->
+            <div class="pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-bold text-slate-700">Pilih Jenis Tulisan (Font)</label>
+                <span id="selectedFontLabel" class="text-xs font-extrabold text-pink-600 bg-pink-50 px-2.5 py-0.5 rounded-full">Fredoka</span>
+              </div>
+              <div id="fontGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Text Placement Adjuster -->
+            <div class="pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-bold text-slate-700">Laras Kedudukan Nama (Placement)</label>
+                <span id="textOffsetLabel" class="text-[11px] font-extrabold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">Tengah (0, 0)</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="nudgeTextOffset(0, -3)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-pink-50 hover:text-pink-700 active:scale-95 text-slate-700 text-xs font-extrabold border border-slate-200 transition">
+                  ⬆ Atas
+                </button>
+                <button type="button" onclick="nudgeTextOffset(0, 3)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-pink-50 hover:text-pink-700 active:scale-95 text-slate-700 text-xs font-extrabold border border-slate-200 transition">
+                  ⬇ Bawah
+                </button>
+                <button type="button" onclick="nudgeTextOffset(-4, 0)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-pink-50 hover:text-pink-700 active:scale-95 text-slate-700 text-xs font-extrabold border border-slate-200 transition">
+                  ⬅ Kiri
+                </button>
+                <button type="button" onclick="nudgeTextOffset(4, 0)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-pink-50 hover:text-pink-700 active:scale-95 text-slate-700 text-xs font-extrabold border border-slate-200 transition">
+                  ➡ Kanan
+                </button>
+                <button type="button" onclick="resetTextOffset()" class="ml-auto px-3 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 text-xs font-extrabold border border-pink-200 transition">
+                  ↺ Center
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: PILIH KARAKTER KARTUN / UPLOAD IKON SENDIRI -->
+          <div id="stepCartoonCard" class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-pink-100 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-pink-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+                <h2 class="font-bold text-base sm:text-lg text-slate-900">Pilih Karakter Kartun</h2>
+              </div>
+              <span id="selectedCharName" class="text-xs font-extrabold text-pink-600 bg-pink-50 px-3 py-1 rounded-full">Princess</span>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="characterCategoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Character Grid -->
+            <div id="characterGrid" class="grid grid-cols-4 sm:grid-cols-4 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Customer Custom Icon Upload Box -->
+            <div class="mt-4 pt-3.5 border-t border-slate-100">
+              <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                  <div class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <span>🖼️</span> Nak Guna Ikon / Gambar Sendiri?
+                  </div>
+                  <p class="text-[11px] text-amber-800 font-semibold leading-snug">
+                    Nota: Gambar yang dimuat naik <span class="underline font-extrabold">WAJIB format PNG transparent background</span> (tiada latar belakang putih/berwarna).
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold shadow-xs transition inline-flex items-center gap-1.5">
+                    <span>📤 Upload Ikon</span>
+                    <input type="file" id="customerCustomIconInput" accept="image/png,image/*" onchange="handleCustomerCustomIconUpload(event)" class="hidden" />
+                  </label>
+                  <button type="button" id="clearCustomerIconBtn" onclick="clearCustomerCustomIcon()" class="hidden px-2.5 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">
+                    ✕
+                  </button>
+                </div>
+              </div>
+              <div id="customerCustomIconStatus" class="hidden mt-1.5 text-[11px] font-bold text-emerald-700">
+                ✅ Ikon sendiri dipilih: <span id="customerCustomIconLabel"></span>
+              </div>
+            </div>
+
+            <!-- Icon Placement Adjuster -->
+            <div class="mt-4 pt-3.5 border-t border-slate-100">
+              <div class="mb-3.5 pb-3.5 border-b border-slate-100">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="iconSizeSlider" class="text-xs font-bold text-slate-700">Saiz Ikon / Kartun (Icon Size)</label>
+                  <span id="iconSizeValueLabel" class="text-xs font-extrabold text-pink-600 bg-pink-50 px-2.5 py-0.5 rounded-full">100% (Normal)</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="stepIconSize(-10)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">-</button>
+                  <input id="iconSizeSlider" type="range" min="60" max="160" step="5" value="100"
+                    oninput="handleIconSizeChange(this.value)"
+                    class="flex-1 accent-pink-600 cursor-pointer h-2 bg-pink-100 rounded-lg" />
+                  <button type="button" onclick="stepIconSize(10)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">+</button>
+                  <button type="button" onclick="handleIconSizeChange(100)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600 shrink-0">Reset</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-bold text-slate-700">Laras Kedudukan Ikon / Kartun (Placement)</label>
+                <span id="iconOffsetLabel" class="text-[11px] font-extrabold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">Tengah (0, 0)</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="nudgeIconOffset(0, -3)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-pink-50 hover:text-pink-700 active:scale-95 text-slate-700 text-xs font-extrabold border border-slate-200 transition">
+                  ⬆ Atas
+                </button>
+                <button type="button" onclick="nudgeIconOffset(0, 3)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-pink-50 hover:text-pink-700 active:scale-95 text-slate-700 text-xs font-extrabold border border-slate-200 transition">
+                  ⬇ Bawah
+                </button>
+                <button type="button" onclick="nudgeIconOffset(-4, 0)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-pink-50 hover:text-pink-700 active:scale-95 text-slate-700 text-xs font-extrabold border border-slate-200 transition">
+                  ⬅ Kiri
+                </button>
+                <button type="button" onclick="nudgeIconOffset(4, 0)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-pink-50 hover:text-pink-700 active:scale-95 text-slate-700 text-xs font-extrabold border border-slate-200 transition">
+                  ➡ Kanan
+                </button>
+                <button type="button" onclick="resetIconOffset()" class="ml-auto px-3 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 text-xs font-extrabold border border-pink-200 transition">
+                  ↺ Center
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4: PILIH WARNA LABEL -->
+          <div id="stepColorCard" class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-pink-100 transition-all">
+            <div class="flex items-center gap-2.5 mb-4">
+              <span class="w-7 h-7 rounded-full bg-pink-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
+              <h2 class="font-bold text-base sm:text-lg text-slate-900">Pilih Warna Sticker & Tulisan</h2>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Label Background Swatches -->
+              <div>
+                <div class="flex justify-between items-center mb-2">
+                  <label class="text-xs font-bold text-slate-700">Warna Latar Belakang Sticker</label>
+                  <span id="selectedBgName" class="text-xs font-bold text-slate-500">Pastel Pink</span>
+                </div>
+                <div id="bgSwatchGrid" class="flex flex-wrap gap-2.5">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <!-- Text Color Swatches -->
+              <div>
+                <div class="flex justify-between items-center mb-2">
+                  <label class="text-xs font-bold text-slate-700">Warna Tulisan Nama</label>
+                  <span id="selectedTextName" class="text-xs font-bold text-slate-500">Pure White</span>
+                </div>
+                <div id="textSwatchGrid" class="flex flex-wrap gap-2.5">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 5: SIMPAN VARIASI DESIGN (MULTI-DESIGN BUNDLE) -->
+          <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-pink-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-pink-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">5</span>
+                <h2 class="font-bold text-base sm:text-lg text-slate-900">Senarai Variasi Design</h2>
+              </div>
+              <span id="designCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-200">
+                0 / 2 Design
+              </span>
+            </div>
+
+            <p id="multiDesignRuleText" class="text-xs text-slate-600 mb-3 leading-relaxed">
+              Pakej <strong class="text-slate-900">50 pcs</strong> membenarkan sehingga <strong class="text-pink-600">2 design berbeza</strong> (25 pcs setiap design). Tekan butang di bawah untuk simpan design ini &amp; tambah variasi lain, atau terus ke Langkah 6 jika mahu 1 design sahaja.
+            </p>
+
+            <div class="space-y-2">
+              <button type="button" onclick="addCurrentDesignToBundle()"
+                class="w-full py-2.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-sm">
+                <span id="saveDesignBtnIcon">➕</span>
+                <span id="saveDesignBtnText">Simpan Design Ini ke Senarai (<span id="addDesignSlotText">Slot 1/2</span>)</span>
+              </button>
+              <button type="button" id="cancelEditDesignBtn" onclick="cancelEditDesign()"
+                class="hidden w-full py-2 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                Batal Edit Design
+              </button>
+            </div>
+
+            <!-- List of Added Design Variations -->
+            <div id="savedDesignsList" class="mt-3 space-y-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- STEP 6: MAKLUMAT PELANGGAN & PEMBAYARAN QR -->
+          <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-pink-100">
+            <div class="flex items-center gap-2.5 mb-4">
+              <span class="w-7 h-7 rounded-full bg-pink-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">6</span>
+              <h2 class="font-bold text-base sm:text-lg text-slate-900">Maklumat &amp; Pembayaran QR</h2>
+            </div>
+
+            <form id="orderForm" onsubmit="submitCustomerOrder(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="customerNameInput" class="block text-xs font-bold text-slate-700 mb-1">Nama <span class="text-rose-500">*</span></label>
+                  <input id="customerNameInput" type="text" required placeholder="Contoh: Sarah / Puan Aina"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 focus:ring-4 focus:ring-pink-100 outline-none text-sm font-medium" />
+                </div>
+                <div>
+                  <label for="customerPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp <span class="text-rose-500">*</span></label>
+                  <input id="customerPhoneInput" type="tel" required placeholder="Contoh: 0148711077"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 focus:ring-4 focus:ring-pink-100 outline-none text-sm font-medium" />
+                </div>
+              </div>
+
+              <!-- Fulfillment Method: Pickup vs Delivery (+RM2) -->
+              <div class="space-y-2.5">
+                <label class="block text-xs font-bold text-slate-700">Cara Terima Sticker <span class="text-rose-500">*</span></label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button type="button" id="fulfillmentPickupBtn" onclick="selectFulfillmentMethod('PICKUP')"
+                    class="text-left p-3 rounded-2xl border-2 border-pink-500 bg-pink-50/70 transition">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-extrabold text-slate-900">🛍️ Pickup</span>
+                      <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Percuma</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 mt-1">Lokasi pickup akan diberitahu selepas sticker siap.</p>
+                  </button>
+
+                  <button type="button" id="fulfillmentDeliveryBtn" onclick="selectFulfillmentMethod('DELIVERY')"
+                    class="text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-pink-200 bg-white transition">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-extrabold text-slate-900">🛵 Delivery</span>
+                      <span class="text-[11px] font-extrabold text-pink-700 bg-pink-100 px-2 py-0.5 rounded-full">+ RM 2</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 mt-1">Hantar terus ke alamat anda (+RM 2).</p>
+                  </button>
+                </div>
+
+                <div id="deliveryAddressWrapper" class="hidden">
+                  <label for="deliveryAddressInput" class="block text-xs font-bold text-slate-700 mb-1">Alamat Delivery <span class="text-rose-500">*</span></label>
+                  <input id="deliveryAddressInput" type="text" placeholder="Contoh: Lot 123, Taman ... / Nama tempat"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-pink-500 focus:ring-4 focus:ring-pink-100 outline-none text-sm font-medium" />
+                </div>
+              </div>
+
+              <!-- QR PAYMENT BOX -->
+              <div class="bg-gradient-to-br from-pink-50 via-rose-50 to-amber-50 rounded-2xl p-4 border-2 border-pink-200 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-pink-700 bg-white px-2.5 py-0.5 rounded-full border border-pink-200">
+                      💳 Pembayaran
+                    </span>
+                    <h3 class="font-extrabold text-sm sm:text-base text-slate-900 mt-1">Scan QR DuitNow / eWallet &amp; Muat Naik Resit</h3>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[10px] font-bold text-slate-500 block">Jumlah Bayar</span>
+                    <span id="qrAmountDisplay" class="font-sticker text-2xl font-extrabold text-pink-600">RM 8</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center bg-white rounded-2xl p-3 border border-pink-100">
+                  <!-- Payment QR Image -->
+                  <div class="sm:col-span-5 flex flex-col items-center justify-center p-2 bg-slate-50 rounded-xl border border-slate-200">
+                    <div id="customerPaymentQrContainer" class="w-40 h-44 flex items-center justify-center overflow-hidden rounded-xl bg-white">
+                      <!-- Populated by JS -->
+                    </div>
+                    <span id="paymentAccountHolderLabel" class="text-[11px] font-extrabold text-slate-800 mt-1.5 text-center">CALLAS DESIGN</span>
+                  </div>
+
+                  <!-- Upload Receipt Section -->
+                  <div class="sm:col-span-7 space-y-2.5">
+                    <div class="text-xs text-slate-600 leading-relaxed">
+                      1. Scan QR di sebelah &amp; bayar tepat <strong id="qrAmountInline" class="text-pink-600">RM 8</strong>.<br>
+                      2. Screenshot resit &amp; muat naik di bawah untuk pengesahan terus.
+                    </div>
+
+                    <label class="block cursor-pointer">
+                      <input type="file" id="paymentReceiptInput" accept="image/*" onchange="handleReceiptUpload(event)" class="hidden" />
+                      <div id="receiptUploadBox" class="w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-pink-300 hover:border-pink-500 bg-pink-50/60 text-pink-700 text-xs font-extrabold text-center transition">
+                        📎 Klik Sini Muat Naik Resit Bayaran *
+                      </div>
+                    </label>
+
+                    <!-- Uploaded Receipt Mini Preview -->
+                    <div id="receiptPreviewWrapper" class="hidden items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <img id="receiptPreviewThumb" src="" alt="Resit" class="w-10 h-10 rounded-lg object-cover border border-emerald-300 shrink-0" />
+                        <div class="min-w-0">
+                          <div class="text-[11px] font-extrabold text-emerald-800 truncate">Resit Dilampirkan ✅</div>
+                          <div id="receiptFileName" class="text-[10px] text-emerald-600 truncate">resit.jpg</div>
+                        </div>
+                      </div>
+                      <button type="button" onclick="clearReceiptUpload()" class="text-xs font-bold text-rose-600 px-2 py-1 hover:bg-rose-50 rounded-lg">
+                        Tukar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Summary Bar & Submit -->
+              <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs text-slate-500 block">Jumlah Bayaran (<span id="summaryPkgText">50 pcs</span>)</span>
+                  <span id="summaryPriceText" class="font-sticker text-3xl font-extrabold text-pink-600">RM 8</span>
+                </div>
+
+                <button id="submitOrderBtn" type="submit" disabled
+                  class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-slate-200 text-slate-400 cursor-not-allowed font-extrabold text-sm sm:text-base transition flex items-center justify-center gap-2">
+                  <span>🔒 Muat Naik Resit Untuk Hantar</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: CUSTOMER ORDER TRACKER
+    ========================================================= -->
+    <section id="viewTrack" class="hidden animate-fade-up max-w-2xl mx-auto">
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-pink-100">
+        <div class="text-center mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-pink-50 text-pink-600 text-xs font-extrabold mb-2">SEMAK STATUS TEMPAHAN</span>
+          <h2 class="font-sticker text-2xl sm:text-3xl font-bold text-slate-900">Sticker Saya Dah Siap Ke?</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Masukkan Kod Tempahan (contoh: <span class="font-bold text-slate-700">STK-101</span>) atau nombor WhatsApp anda.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 mb-6">
+          <input id="trackSearchInput" type="text" placeholder="Taip STK-101 atau 0148711077..."
+            onkeyup="if(event.key==='Enter') searchCustomerOrder()"
+            class="flex-1 px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-pink-500 outline-none text-sm font-bold text-slate-800" />
+          <button type="button" onclick="searchCustomerOrder()"
+            class="px-6 py-3 rounded-2xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-sm transition shrink-0">
+            Semak Sekarang
+          </button>
+        </div>
+
+        <!-- Search Result Card -->
+        <div id="trackResultContainer"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: BOOTH STAFF / ADMIN DASHBOARD
+    ========================================================= -->
+    <section id="viewAdmin" class="hidden animate-fade-up space-y-5">
+      <!-- Admin Header & Sub-Tabs -->
+      <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">CALLAS DESIGN BOOTH</span>
+            <span class="text-xs text-slate-400 font-semibold">Operator Console • Saiz 3cm × 1cm</span>
+          </div>
+          <h2 class="font-sticker text-xl sm:text-2xl font-bold text-slate-900 mt-1">Pengurusan Tempahan &amp; Katalog</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="subTabOrdersBtn" onclick="switchAdminSubTab('orders')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white shadow-xs transition">
+            📋 Senarai Tempahan
+          </button>
+          <button id="subTabCharsBtn" onclick="switchAdminSubTab('characters')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            🎨 Urus Karakter
+          </button>
+          <button id="subTabPaymentBtn" onclick="switchAdminSubTab('payment')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            💳 Tetapan QR Bayaran
+          </button>
+          <button onclick="lockBoothStaff()" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 transition">
+            🔒 Kunci
+          </button>
+        </div>
+      </div>
+
+      <!-- ADMIN SUB-TAB A: LIVE ORDER QUEUE -->
+      <div id="adminOrdersPanel" class="space-y-4">
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setAdminFilter('ALL')" id="filterAllBtn" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-pink-600 text-white">Semua</button>
+            <button onclick="setAdminFilter('QUEUED')" id="filterQueuedBtn" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200">In Queue</button>
+            <button onclick="setAdminFilter('PRINTING')" id="filterPrintingBtn" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200">Printing</button>
+            <button onclick="setAdminFilter('READY')" id="filterReadyBtn" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200">Ready</button>
+          </div>
+          <div id="totalSalesCounter" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200">
+            💰 Jualan Disahkan: RM 0
+          </div>
+        </div>
+
+        <!-- Orders Grid -->
+        <div id="adminOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ADMIN SUB-TAB B: MANAGE CHARACTERS / UPLOAD CUSTOM PNG -->
+      <div id="adminCharsPanel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Upload Form -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div>
+            <h3 class="font-bold text-base text-slate-900">Tambah Karakter Kartun Sendiri</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Muat naik gambar <strong>PNG background lutsinar (transparent)</strong> seperti Kuromi, Cinnamoroll, Elsa, atau Spiderman.</p>
+          </div>
+
+          <form onsubmit="handleCustomCharacterUpload(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Karakter *</label>
+              <input id="newCharNameInput" type="text" required placeholder="Contoh: Kuromi / Elsa"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:border-pink-500 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+              <select id="newCharCategoryInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white focus:border-pink-500 outline-none">
+                <option value="Sanrio">Sanrio</option>
+                <option value="Princess">Princess</option>
+                <option value="Boys / Action">Boys / Action</option>
+                <option value="Cute Animals">Cute Animals</option>
+                <option value="Custom">Custom</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Fail Gambar (PNG / JPG) *</label>
+              <input id="newCharFileInput" type="file" accept="image/png,image/jpeg,image/webp" required
+                class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-pink-50 file:text-pink-700 hover:file:bg-pink-100 border border-slate-200 rounded-xl p-1.5" />
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-sm transition shadow-sm">
+              ➕ Simpan Karakter ke Katalog
+            </button>
+          </form>
+        </div>
+
+        <!-- Existing Characters List -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-base text-slate-900">Senarai Karakter Dalam Katalog</h3>
+            <span id="catalogCountLabel" class="text-xs font-bold text-slate-500">8 karakter</span>
+          </div>
+          <div id="adminCharacterList" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN SUB-TAB C: PAYMENT QR CODE SETTINGS -->
+      <div id="adminPaymentPanel" class="hidden max-w-xl mx-auto bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg text-slate-900">💳 Tetapan QR Code Pembayaran Booth</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Muat naik gambar QR DuitNow / Touch 'n Go eWallet / MAE anda supaya pelanggan boleh terus imbas dan bayar sebelum hantar order.</p>
+        </div>
+
+        <form onsubmit="savePaymentQrSettings(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Akaun / Penerima Dipaparkan *</label>
+            <input id="qrAccountNameInput" type="text" required value="CALLAS DESIGN" placeholder="Contoh: CALLAS DESIGN / ALIA ILLANI"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:border-pink-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Muat Naik Gambar QR Bayaran (PNG / JPG)</label>
+            <input id="qrImageFileInput" type="file" accept="image/*"
+              class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-pink-50 file:text-pink-700 hover:file:bg-pink-100 border border-slate-200 rounded-xl p-1.5" />
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col items-center">
+            <span class="text-[11px] font-bold text-slate-500 mb-2">Pratonton QR Semasa di Skrin Pelanggan:</span>
+            <div id="adminQrPreviewBox" class="w-40 h-40 bg-white rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden p-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition shadow-sm">
+            💾 Simpan &amp; Paparkan QR Bayaran
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       ORDER CONFIRMATION & WHATSAPP RECEIPT MODAL
+  ========================================================= -->
+  <div id="orderSuccessModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-pink-100 animate-fade-up space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="text-center">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto mb-2">
+          🎉
+        </div>
+        <h3 class="font-sticker text-2xl font-bold text-slate-900">Bayaran &amp; Tempahan Diterima!</h3>
+        <p class="text-xs text-slate-500 mt-1">Simpan kod giliran anda. Kami akan WhatsApp sebaik sahaja sticker siap dicetak.</p>
+      </div>
+
+      <!-- Queue Code Box -->
+      <div class="bg-pink-50 border-2 border-dashed border-pink-300 rounded-2xl p-3.5 text-center">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-pink-600">KOD GILIRAN ANDA</span>
+        <div id="modalOrderCode" class="font-sticker text-3xl font-extrabold text-slate-900 tracking-wide mt-0.5">#STK-104</div>
+        <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✅ RESIT BAYARAN DILAMPIRKAN</span>
+      </div>
+
+      <!-- Mini Preview inside Modal -->
+      <div id="modalStickerPreview" class="cartoon-stage-bg rounded-2xl p-4 flex flex-col items-center justify-center gap-2.5 border border-pink-100 max-h-64 overflow-y-auto">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Order Summary Details -->
+      <div id="modalOrderDetails" class="text-xs text-slate-600 bg-slate-50 rounded-2xl p-3.5 space-y-1.5 border border-slate-100">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="space-y-2 pt-1">
+        <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
+          class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-100 transition">
+          <span>💬 Hantar Salinan Order ke WhatsApp Booth</span>
+        </a>
+        <button type="button" onclick="closeOrderModal()"
+          class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+          Tutup &amp; Buat Tempahan Lain
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PAYMENT RECEIPT VIEWER MODAL (FOR BOOTH STAFF)
+  ========================================================= -->
+  <div id="receiptViewerModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 animate-fade-up space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Pengesahan Bayaran</span>
+          <h3 id="receiptModalTitle" class="font-bold text-base text-slate-900 mt-1">Resit Tempahan #STK-101</h3>
+        </div>
+        <button onclick="closeReceiptViewer()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="bg-slate-100 rounded-2xl p-2 flex items-center justify-center max-h-[65vh] overflow-auto">
+        <img id="receiptModalImg" src="" alt="Resit Pelanggan" class="max-w-full h-auto rounded-xl shadow-sm" />
+      </div>
+      <button onclick="closeReceiptViewer()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">
+        Tutup Pratonton Resit
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BOOTH STAFF PIN LOCK MODAL (PIN: 8181)
+  ========================================================= -->
+  <div id="staffPinModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl border border-pink-100 animate-fade-up space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center text-2xl mx-auto">
+        🔒
+      </div>
+      <div>
+        <h3 class="font-sticker text-xl font-bold text-slate-900">Akses Booth Staff</h3>
+        <p class="text-xs text-slate-500 mt-1">Masukkan 4-digit PIN Staff untuk urus tempahan &amp; karakter.</p>
+      </div>
+      <form onsubmit="verifyStaffPin(event)" class="space-y-3">
+        <input id="staffPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required
+          class="w-full text-center tracking-[0.6em] text-2xl font-extrabold py-3 px-4 rounded-2xl border-2 border-slate-200 focus:border-pink-500 outline-none" />
+        <p id="staffPinError" class="hidden text-xs font-bold text-rose-600">PIN salah. Sila cuba lagi.</p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeStaffPinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+            Batal
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs">
+            Buka Akses
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       FIREBASE REAL-TIME CLOUD BACKEND (sticker-booth-c7761)
+  ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB7aNtSSj-gfjk5vy-Hh9DU6fDG0FUf8ew",
+      authDomain: "sticker-booth-c7761.firebaseapp.com",
+      projectId: "sticker-booth-c7761",
+      storageBucket: "sticker-booth-c7761.firebasestorage.app",
+      messagingSenderId: "142769512629",
+      appId: "1:142769512629:web:86e8123b5aa29ed1601efc",
+      measurementId: "G-GPKVY9KTZK"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const ORDERS_COL = "callas_orders";
+    const CHARS_COL = "callas_custom_characters";
+    const SETTINGS_COL = "callas_settings";
+
+    function setCloudStatus(connected, labelText) {
+      const badge = document.getElementById("cloudStatusBadge");
+      if (!badge) return;
+      if (connected) {
+        badge.className = "inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ${labelText || "Live Cloud"}`;
+      } else {
+        badge.className = "inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> ${labelText || "Offline Mode"}`;
+      }
+    }
+
+    window.cloudBackend = {
+      ready: false,
+      saveOrder: async (orderObj) => {
+        if (!window.cloudBackend.ready) return;
+        try {
+          await setDoc(doc(db, ORDERS_COL, orderObj.code), orderObj);
+        } catch (err) {
+          console.error("Firestore saveOrder error:", err);
+        }
+      },
+      updateOrderStatus: async (code, newStatus) => {
+        if (!window.cloudBackend.ready) return;
+        try {
+          await updateDoc(doc(db, ORDERS_COL, code), { status: newStatus });
+        } catch (err) {
+          console.error("Firestore updateOrderStatus error:", err);
+        }
+      },
+      deleteOrder: async (code) => {
+        if (!window.cloudBackend.ready) return;
+        try {
+          await deleteDoc(doc(db, ORDERS_COL, code));
+        } catch (err) {
+          console.error("Firestore deleteOrder error:", err);
+        }
+      },
+      saveCustomCharacter: async (charObj) => {
+        if (!window.cloudBackend.ready) return;
+        try {
+          await setDoc(doc(db, CHARS_COL, charObj.id), charObj);
+        } catch (err) {
+          console.error("Firestore saveCustomCharacter error:", err);
+        }
+      },
+      updateCharacterVisibility: async (charId, visible) => {
+        if (!window.cloudBackend.ready) return;
+        try {
+          await updateDoc(doc(db, CHARS_COL, charId), { visible });
+        } catch (err) {
+          console.error("Firestore updateCharacterVisibility error:", err);
+        }
+      },
+      deleteCustomCharacter: async (charId) => {
+        if (!window.cloudBackend.ready) return;
+        try {
+          await deleteDoc(doc(db, CHARS_COL, charId));
+        } catch (err) {
+          console.error("Firestore deleteCustomCharacter error:", err);
+        }
+      },
+      savePaymentSettings: async (settingsObj) => {
+        if (!window.cloudBackend.ready) return;
+        try {
+          await setDoc(doc(db, SETTINGS_COL, "payment_qr"), settingsObj);
+        } catch (err) {
+          console.error("Firestore savePaymentSettings error:", err);
+        }
+      }
+    };
+
+    signInAnonymously(auth).catch((err) => {
+      console.warn("Anonymous auth notice:", err.message);
+      setCloudStatus(false, "Local Mode");
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) return;
+      window.cloudBackend.ready = true;
+      setCloudStatus(true, "Live Cloud");
+
+      onSnapshot(collection(db, ORDERS_COL), (snapshot) => {
+        const cloudOrders = [];
+        snapshot.forEach((docSnap) => {
+          cloudOrders.push(docSnap.data());
+        });
+        cloudOrders.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        if (typeof window.syncOrdersFromCloud === 'function') {
+          window.syncOrdersFromCloud(cloudOrders);
+        }
+      }, (err) => {
+        console.warn("Orders listener error:", err.message);
+        setCloudStatus(false, "Check Rules");
+      });
+
+      onSnapshot(collection(db, CHARS_COL), (snapshot) => {
+        const cloudChars = [];
+        snapshot.forEach((docSnap) => {
+          cloudChars.push(docSnap.data());
+        });
+        if (typeof window.syncCharactersFromCloud === 'function') {
+          window.syncCharactersFromCloud(cloudChars);
+        }
+      });
+
+      onSnapshot(doc(db, SETTINGS_COL, "payment_qr"), (docSnap) => {
+        if (docSnap.exists() && typeof window.syncPaymentSettingsFromCloud === 'function') {
+          window.syncPaymentSettingsFromCloud(docSnap.data());
+        }
+      });
+    });
+  </script>
+
+  <!-- =========================================================
+       APPLICATION LOGIC & SVG / CANVAS ENGINE
+  ========================================================= -->
+  <script>
+    // 1. PACKAGES & PRICING DATA
+    const PACKAGES = [
+      {
+        id: 'cartoon-50',
+        name: '50 pcs',
+        pcsLabel: '50 pcs',
+        totalPcs: 50,
+        maxDesigns: 2,
+        price: 8,
+        priceLabel: 'RM8',
+        badge: 'Pakej Basic',
+        description: ''
+      },
+      {
+        id: 'cartoon-100',
+        name: '100 pcs',
+        pcsLabel: '100 pcs',
+        totalPcs: 100,
+        maxDesigns: 4,
+        price: 15,
+        priceLabel: 'RM15',
+        badge: 'Pakej Jimat',
+        description: 'Jimat RM1'
+      },
+      {
+        id: 'cartoon-200',
+        type: 'CARTOON',
+        name: '200 pcs',
+        pcsLabel: '200 pcs',
+        totalPcs: 200,
+        maxDesigns: 8,
+        price: 25,
+        priceLabel: 'RM25',
+        badge: 'Pakej Berbaloi',
+        description: 'Jimat RM7'
+      },
+      {
+        id: 'transparent-1line',
+        type: 'TRANSPARENT',
+        name: '100 pcs (1 Line)',
+        pcsLabel: '100 pcs • Transparent (1 Line)',
+        totalPcs: 100,
+        maxDesigns: 1,
+        price: 8,
+        priceLabel: 'RM8',
+        badge: 'Transparent',
+        description: '1 Baris Sahaja'
+      },
+      {
+        id: 'transparent-23lines',
+        type: 'TRANSPARENT',
+        name: '100 pcs (2–3 Lines)',
+        pcsLabel: '100 pcs • Transparent (2–3 Lines)',
+        totalPcs: 100,
+        maxDesigns: 1,
+        price: 10,
+        priceLabel: 'RM10',
+        badge: 'Transparent',
+        description: '2 atau 3 Baris'
+      }
+    ];
+
+    // 2. FONT CHOICES
+    const FONTS = [
+      { id: 'Fredoka', label: 'Fredoka', sample: 'Comel & Bulat' },
+      { id: 'Baloo 2', label: 'Baloo 2', sample: 'Ceria & Tebal' },
+      { id: 'Quicksand', label: 'Quicksand', sample: 'Kemas & Moden' },
+      { id: 'Comic Neue', label: 'Comic Neue', sample: 'Tulisan Tangan' },
+      { id: 'Pacifico', label: 'Pacifico', sample: 'Berangkai Comel' },
+      { id: 'Bangers', label: 'Bangers', sample: 'Gaya Komik Hero' }
+    ];
+
+    // 3. SWATCH PALETTES
+    const BG_COLORS = [
+      { name: 'Pastel Pink', hex: '#F9A8D4' },
+      { name: 'Cream Peach', hex: '#FDE68A' },
+      { name: 'Sky Blue', hex: '#93C5FD' },
+      { name: 'Mint Green', hex: '#6EE7B7' },
+      { name: 'Lilac Purple', hex: '#D8B4FE' },
+      { name: 'Soft Coral', hex: '#FDA4AF' },
+      { name: 'Sunny Yellow', hex: '#FCD34D' },
+      { name: 'Pure White', hex: '#FFFFFF' }
+    ];
+
+    const TEXT_COLORS = [
+      { name: 'Pure White', hex: '#FFFFFF' },
+      { name: 'Berry Purple', hex: '#86198F' },
+      { name: 'Dark Cocoa', hex: '#451A03' },
+      { name: 'Royal Navy', hex: '#1E3A8A' },
+      { name: 'Forest Teal', hex: '#115E59' },
+      { name: 'Crimson Red', hex: '#991B1B' },
+      { name: 'Hot Magenta', hex: '#BE185D' },
+      { name: 'Jet Black', hex: '#0F172A' }
+    ];
+
+    // 4. BUILT-IN CUTE VECTOR CHARACTERS
+    const BUILTIN_CHARACTERS = [
+      {
+        id: 'princess',
+        name: 'Princess',
+        category: 'Princess',
+        visible: true,
+        svg: `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+          <path d="M25 98 L35 65 L65 65 L75 98 Z" fill="#F472B6" stroke="#831843" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M35 65 Q50 74 65 65 L68 98 L32 98 Z" fill="#FBCFE8"/>
+          <circle cx="50" cy="40" r="22" fill="#FDE68A" stroke="#78350F" stroke-width="2.5"/>
+          <path d="M28 40 C26 18, 74 18, 72 40 C68 28, 32 28, 28 40 Z" fill="#F59E0B" stroke="#78350F" stroke-width="2.5"/>
+          <polygon points="38,20 43,10 50,18 57,10 62,20" fill="#FACC15" stroke="#854D0E" stroke-width="2"/>
+          <circle cx="42" cy="42" r="2.8" fill="#1E293B"/>
+          <circle cx="58" cy="42" r="2.8" fill="#1E293B"/>
+          <circle cx="38" cy="47" r="3" fill="#FDA4AF" opacity="0.7"/>
+          <circle cx="62" cy="47" r="3" fill="#FDA4AF" opacity="0.7"/>
+          <path d="M46 49 Q50 53 54 49" fill="none" stroke="#9F1239" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'ice-queen',
+        name: 'Ice Queen',
+        category: 'Princess',
+        visible: true,
+        svg: `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+          <path d="M26 98 L36 65 L64 65 L74 98 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M38 65 L50 98 L62 65 Z" fill="#E0F2FE"/>
+          <path d="M68 48 Q82 65 74 88" fill="none" stroke="#FEF08A" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="50" cy="40" r="22" fill="#FEF3C7" stroke="#78350F" stroke-width="2.5"/>
+          <path d="M28 38 C28 16, 72 16, 72 38 C64 26, 36 26, 28 38 Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.2"/>
+          <circle cx="42" cy="42" r="2.8" fill="#0F172A"/>
+          <circle cx="58" cy="42" r="2.8" fill="#0F172A"/>
+          <circle cx="38" cy="47" r="3" fill="#F9A8D4" opacity="0.7"/>
+          <circle cx="62" cy="47" r="3" fill="#F9A8D4" opacity="0.7"/>
+          <path d="M46 49 Q50 53 54 49" fill="none" stroke="#BE185D" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'cute-cat',
+        name: 'Kitty Ribbon',
+        category: 'Sanrio',
+        visible: true,
+        svg: `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+          <rect x="33" y="64" width="34" height="32" rx="14" fill="#F43F5E" stroke="#881337" stroke-width="2.5"/>
+          <polygon points="26,34 32,12 46,24" fill="#FFFFFF" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="74,34 68,12 54,24" fill="#FFFFFF" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+          <ellipse cx="50" cy="44" rx="26" ry="21" fill="#FFFFFF" stroke="#334155" stroke-width="2.5"/>
+          <circle cx="66" cy="24" r="6" fill="#F43F5E" stroke="#881337" stroke-width="2"/>
+          <circle cx="74" cy="28" r="5" fill="#FB7185" stroke="#881337" stroke-width="2"/>
+          <circle cx="39" cy="44" r="3" fill="#1E293B"/>
+          <circle cx="61" cy="44" r="3" fill="#1E293B"/>
+          <ellipse cx="50" cy="49" rx="3.5" ry="2.2" fill="#FACC15" stroke="#854D0E" stroke-width="1.5"/>
+          <line x1="18" y1="42" x2="28" y2="44" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <line x1="18" y1="49" x2="28" y2="49" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <line x1="72" y1="44" x2="82" y2="42" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <line x1="72" y1="49" x2="82" y2="49" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'bunny-hood',
+        name: 'Bunny Hood',
+        category: 'Sanrio',
+        visible: true,
+        svg: `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+          <rect x="33" y="65" width="34" height="31" rx="14" fill="#F9A8D4" stroke="#831843" stroke-width="2.5"/>
+          <ellipse cx="36" cy="20" rx="7" ry="17" transform="rotate(-12 36 20)" fill="#F472B6" stroke="#831843" stroke-width="2.5"/>
+          <ellipse cx="64" cy="20" rx="7" ry="17" transform="rotate(12 64 20)" fill="#F472B6" stroke="#831843" stroke-width="2.5"/>
+          <circle cx="50" cy="45" r="23" fill="#F472B6" stroke="#831843" stroke-width="2.5"/>
+          <circle cx="50" cy="47" r="17" fill="#FFF1F2"/>
+          <circle cx="43" cy="46" r="2.8" fill="#1E293B"/>
+          <circle cx="57" cy="46" r="2.8" fill="#1E293B"/>
+          <circle cx="50" cy="51" r="2.2" fill="#FACC15"/>
+          <path d="M46 54 Q50 57 54 54" fill="none" stroke="#831843" stroke-width="2" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'super-hero',
+        name: 'Hero Kid',
+        category: 'Boys / Action',
+        visible: true,
+        svg: `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 96 L32 62 L68 62 L76 96 Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.5"/>
+          <rect x="35" y="64" width="30" height="32" rx="10" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.5"/>
+          <polygon points="50,70 53,77 60,77 54,82 56,89 50,85 44,89 46,82 40,77 47,77" fill="#FACC15"/>
+          <circle cx="50" cy="40" r="22" fill="#FDE68A" stroke="#78350F" stroke-width="2.5"/>
+          <path d="M28 38 C28 16, 72 16, 72 38 L72 44 L28 44 Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.2"/>
+          <ellipse cx="41" cy="39" rx="5" ry="3.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+          <ellipse cx="59" cy="39" rx="5" ry="3.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+          <path d="M44 51 Q50 56 56 51" fill="none" stroke="#78350F" stroke-width="2.3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'race-car',
+        name: 'Turbo Car',
+        category: 'Boys / Action',
+        visible: true,
+        svg: `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 74 L26 50 L68 50 L84 68 L84 82 L16 82 Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M32 52 L62 52 L70 64 L28 64 Z" fill="#BAE6FD" stroke="#0369A1" stroke-width="2"/>
+          <circle cx="32" cy="83" r="11" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+          <circle cx="32" cy="83" r="5" fill="#CBD5E1"/>
+          <circle cx="68" cy="83" r="11" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+          <circle cx="68" cy="83" r="5" fill="#CBD5E1"/>
+          <polygon points="48,68 56,68 51,74 58,74 46,81 49,75 43,75" fill="#FACC15"/>
+        </svg>`
+      },
+      {
+        id: 'cute-dino',
+        name: 'Cute Dino',
+        category: 'Cute Animals',
+        visible: true,
+        svg: `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="24,35 16,42 25,48" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>
+          <polygon points="26,52 17,58 27,64" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>
+          <path d="M30 96 C26 70, 32 45, 52 45 C72 45, 76 72, 70 96 Z" fill="#34D399" stroke="#065F46" stroke-width="2.5"/>
+          <circle cx="55" cy="36" r="21" fill="#34D399" stroke="#065F46" stroke-width="2.5"/>
+          <circle cx="62" cy="34" r="3" fill="#064E3B"/>
+          <circle cx="48" cy="34" r="3" fill="#064E3B"/>
+          <circle cx="66" cy="40" r="3" fill="#FDA4AF" opacity="0.8"/>
+          <path d="M51 42 Q56 46 61 42" fill="none" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'unicorn',
+        name: 'Unicorn',
+        category: 'Cute Animals',
+        visible: true,
+        svg: `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+          <rect x="34" y="65" width="32" height="31" rx="14" fill="#F3E8FF" stroke="#6B21A8" stroke-width="2.5"/>
+          <polygon points="50,6 44,26 56,26" fill="#FACC15" stroke="#854D0E" stroke-width="2"/>
+          <circle cx="50" cy="44" r="22" fill="#FFFFFF" stroke="#6B21A8" stroke-width="2.5"/>
+          <path d="M32 32 Q42 20 56 28 Q68 24 70 38" fill="none" stroke="#EC4899" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="42" cy="44" r="2.8" fill="#1E293B"/>
+          <circle cx="58" cy="44" r="2.8" fill="#1E293B"/>
+          <circle cx="38" cy="49" r="3" fill="#F9A8D4" opacity="0.8"/>
+          <circle cx="62" cy="49" r="3" fill="#F9A8D4" opacity="0.8"/>
+          <path d="M46 51 Q50 55 54 51" fill="none" stroke="#86198F" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`
+      }
+    ];
+
+    // 5. APPLICATION STATE
+    const state = {
+      stickerType: 'CARTOON',
+      packageId: 'cartoon-50',
+      childName: 'Sora',
+      childNameLine2: '',
+      childNameLine3: '',
+      fontId: 'Fredoka',
+      fontScale: 100,
+      fontScaleLine2: 100,
+      iconScale: 100,
+      textOffsetX: 0,
+      textOffsetY: 0,
+      iconOffsetX: 0,
+      iconOffsetY: 0,
+      fulfillmentMethod: 'PICKUP',
+      characterCategory: 'ALL',
+      characterId: 'princess',
+      customCustomerIcon: null,
+      bgColor: '#F9A8D4',
+      textColor: '#FFFFFF',
+      mascotSide: 'left',
+      savedDesigns: [],
+      editingDesignIndex: null,
+      adminFilter: 'ALL',
+      adminSubTab: 'orders',
+      adminUnlocked: false,
+      confirmDeleteOrderCode: null,
+      customCharacters: [],
+      receiptImageData: null,
+      receiptFileName: '',
+      paymentSettings: {
+        accountName: 'CALLAS DESIGN',
+        qrImageData: ''
+      },
+      orders: []
+    };
+
+    const BOOTH_WHATSAPP_PRIMARY = '60148711077';
+    const STAFF_PIN_CODE = '8181';
+    const DELIVERY_FEE = 2;
+
+    // Cloud Sync Hooks
+    window.syncOrdersFromCloud = function(cloudOrders) {
+      state.orders = cloudOrders;
+      updateAdminBadgeCount();
+      if (!document.getElementById('viewAdmin').classList.contains('hidden')) {
+        renderAdminOrders();
+      }
+    };
+
+    window.syncCharactersFromCloud = function(cloudChars) {
+      state.customCharacters = cloudChars;
+      renderCategoryTabs();
+      renderCharacterGrid();
+      renderAdminCharacterList();
+      renderLivePreview();
+    };
+
+    window.syncPaymentSettingsFromCloud = function(settings) {
+      if (settings) {
+        state.paymentSettings = {
+          accountName: settings.accountName || 'CALLAS DESIGN',
+          qrImageData: settings.qrImageData || ''
+        };
+        renderPaymentQrDisplays();
+      }
+    };
+
+    // Helper Getters
+    function getAllCharacters() {
+      const base = [...BUILTIN_CHARACTERS, ...state.customCharacters];
+      if (state.customCustomerIcon) {
+        base.unshift(state.customCustomerIcon);
+      }
+      return base;
+    }
+
+    function getActivePackage() {
+      return PACKAGES.find(p => p.id === state.packageId) || PACKAGES[0];
+    }
+
+    function getActiveFont() {
+      return FONTS.find(f => f.id === state.fontId) || FONTS[0];
+    }
+
+    function getActiveCharacter() {
+      if (state.characterId === 'customer-custom' && state.customCustomerIcon) {
+        return state.customCustomerIcon;
+      }
+      const all = [...BUILTIN_CHARACTERS, ...state.customCharacters];
+      return all.find(c => c.id === state.characterId) || all[0];
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center justify-between gap-2 pointer-events-auto animate-fade-up`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    // 6. INITIALIZATION & UI RENDERERS
+    function initApp() {
+      renderPackageGrid();
+      renderFontGrid();
+      renderCategoryTabs();
+      renderCharacterGrid();
+      renderColorSwatches();
+      renderPaymentQrDisplays();
+      updateSubmitButtonState();
+      updatePackageUI();
+      updateFontSizeUI();
+      updateLine2FontSizeUI();
+      updateIconSizeUI();
+      updateTextOffsetUI();
+      updateIconOffsetUI();
+      renderFulfillmentUI();
+      renderSavedDesignsList();
+      renderLivePreview();
+      updateAdminBadgeCount();
+    }
+
+    function getDeliveryFee() {
+      return state.fulfillmentMethod === 'DELIVERY' ? DELIVERY_FEE : 0;
+    }
+
+    function getOrderTotalPrice(pkg = getActivePackage()) {
+      return pkg.price + getDeliveryFee();
+    }
+
+    function selectFulfillmentMethod(method) {
+      state.fulfillmentMethod = method === 'DELIVERY' ? 'DELIVERY' : 'PICKUP';
+      renderFulfillmentUI();
+      updatePackageUI();
+    }
+
+    function renderFulfillmentUI() {
+      const isDelivery = state.fulfillmentMethod === 'DELIVERY';
+      const pickupBtn = document.getElementById('fulfillmentPickupBtn');
+      const deliveryBtn = document.getElementById('fulfillmentDeliveryBtn');
+      const addrWrap = document.getElementById('deliveryAddressWrapper');
+      const addrInput = document.getElementById('deliveryAddressInput');
+
+      if (pickupBtn) {
+        pickupBtn.className = !isDelivery
+          ? 'text-left p-3 rounded-2xl border-2 border-pink-500 bg-pink-50/70 transition'
+          : 'text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-pink-200 bg-white transition';
+      }
+      if (deliveryBtn) {
+        deliveryBtn.className = isDelivery
+          ? 'text-left p-3 rounded-2xl border-2 border-pink-500 bg-pink-50/70 transition'
+          : 'text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-pink-200 bg-white transition';
+      }
+      if (addrWrap) {
+        addrWrap.classList.toggle('hidden', !isDelivery);
+      }
+      if (addrInput) {
+        addrInput.required = isDelivery;
+      }
+    }
+
+    function updateSubmitButtonState() {
+      const btn = document.getElementById('submitOrderBtn');
+      if (!btn) return;
+      if (state.receiptImageData) {
+        btn.disabled = false;
+        btn.className = 'w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-700 hover:to-rose-600 active:scale-[0.98] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-pink-200 transition flex items-center justify-center gap-2 cursor-pointer';
+        btn.innerHTML = '<span>✅ Sahkan Bayaran &amp; Hantar</span><span>→</span>';
+      } else {
+        btn.disabled = true;
+        btn.className = 'w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-slate-200 text-slate-400 cursor-not-allowed font-extrabold text-sm sm:text-base transition flex items-center justify-center gap-2';
+        btn.innerHTML = '<span>🔒 Muat Naik Resit Untuk Hantar</span>';
+      }
+    }
+
+    function renderPaymentQrDisplays() {
+      const holderName = state.paymentSettings.accountName || 'CALLAS DESIGN';
+      const holderEl = document.getElementById('paymentAccountHolderLabel');
+      if (holderEl) holderEl.textContent = holderName;
+
+      const inputEl = document.getElementById('qrAccountNameInput');
+      if (inputEl && document.activeElement !== inputEl) {
+        inputEl.value = holderName;
+      }
+
+      const defaultPinkQrMarkup = `
+        <div class="w-full h-full bg-[#ED1469] rounded-xl p-2 flex flex-col items-center justify-between text-white">
+          <div class="w-full flex-1 bg-white rounded-lg p-1.5 flex items-center justify-center overflow-hidden">
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="8" width="28" height="28" rx="6" fill="none" stroke="#ED1469" stroke-width="6"/>
+              <rect x="17" y="17" width="10" height="10" rx="2" fill="#ED1469"/>
+              <rect x="84" y="8" width="28" height="28" rx="6" fill="none" stroke="#ED1469" stroke-width="6"/>
+              <rect x="93" y="17" width="10" height="10" rx="2" fill="#ED1469"/>
+              <rect x="8" y="84" width="28" height="28" rx="6" fill="none" stroke="#ED1469" stroke-width="6"/>
+              <rect x="17" y="93" width="10" height="10" rx="2" fill="#ED1469"/>
+              <rect x="46" y="46" width="28" height="28" rx="6" fill="none" stroke="#ED1469" stroke-width="5"/>
+              <circle cx="60" cy="60" r="5" fill="#ED1469"/>
+              <rect x="46" y="14" width="8" height="8" rx="2" fill="#ED1469"/>
+              <rect x="62" y="18" width="10" height="8" rx="2" fill="#ED1469"/>
+              <rect x="14" y="48" width="8" height="10" rx="2" fill="#ED1469"/>
+              <rect x="86" y="48" width="10" height="8" rx="2" fill="#ED1469"/>
+              <rect x="98" y="62" width="10" height="10" rx="2" fill="#ED1469"/>
+              <rect x="48" y="86" width="10" height="10" rx="2" fill="#ED1469"/>
+              <rect x="66" y="94" width="12" height="8" rx="2" fill="#ED1469"/>
+              <rect x="88" y="88" width="18" height="16" rx="4" fill="#ED1469"/>
+            </svg>
+          </div>
+          <span class="text-[8px] font-extrabold tracking-wider uppercase mt-1 text-center">MALAYSIA NATIONAL QR</span>
+        </div>
+      `;
+
+      const qrContent = state.paymentSettings.qrImageData
+        ? `<img src="${state.paymentSettings.qrImageData}" alt="QR Bayaran" class="w-full h-full object-contain rounded-lg" />`
+        : defaultPinkQrMarkup;
+
+      const customerBox = document.getElementById('customerPaymentQrContainer');
+      if (customerBox) customerBox.innerHTML = qrContent;
+
+      const adminBox = document.getElementById('adminQrPreviewBox');
+      if (adminBox) adminBox.innerHTML = qrContent;
+    }
+
+    function handleReceiptUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 900;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressedData = canvas.toDataURL('image/jpeg', 0.78);
+
+          state.receiptImageData = compressedData;
+          state.receiptFileName = file.name;
+
+          document.getElementById('receiptUploadBox').classList.add('hidden');
+          const previewWrap = document.getElementById('receiptPreviewWrapper');
+          previewWrap.classList.remove('hidden');
+          previewWrap.classList.add('flex');
+          document.getElementById('receiptPreviewThumb').src = compressedData;
+          document.getElementById('receiptFileName').textContent = file.name;
+          updateSubmitButtonState();
+          showToast('Resit bayaran berjaya dilampirkan!', 'success');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearReceiptUpload() {
+      state.receiptImageData = null;
+      state.receiptFileName = '';
+      const input = document.getElementById('paymentReceiptInput');
+      if (input) input.value = '';
+      document.getElementById('receiptUploadBox')?.classList.remove('hidden');
+      const previewWrap = document.getElementById('receiptPreviewWrapper');
+      if (previewWrap) {
+        previewWrap.classList.add('hidden');
+        previewWrap.classList.remove('flex');
+      }
+      updateSubmitButtonState();
+    }
+
+    function switchMainView(viewName) {
+      if (viewName === 'admin' && !state.adminUnlocked) {
+        document.getElementById('staffPinModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('staffPinInput')?.focus(), 80);
+        return;
+      }
+
+      document.getElementById('viewCustomize').classList.toggle('hidden', viewName !== 'customize');
+      document.getElementById('viewTrack').classList.toggle('hidden', viewName !== 'track');
+      document.getElementById('viewAdmin').classList.toggle('hidden', viewName !== 'admin');
+
+      const activeNav = 'flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-pink-600 shadow-sm';
+      const inactiveNav = 'flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
+
+      document.getElementById('navCustomizeBtn').className = viewName === 'customize' ? activeNav : inactiveNav;
+      document.getElementById('navTrackBtn').className = viewName === 'track' ? activeNav : inactiveNav;
+      document.getElementById('navAdminBtn').className = (viewName === 'admin' ? activeNav : inactiveNav) + ' flex items-center justify-center gap-1.5';
+
+      if (viewName === 'admin') {
+        renderAdminOrders();
+        renderAdminCharacterList();
+        renderPaymentQrDisplays();
+      }
+    }
+
+    function selectStickerType(type) {
+      state.stickerType = type === 'TRANSPARENT' ? 'TRANSPARENT' : 'CARTOON';
+      const isTrans = state.stickerType === 'TRANSPARENT';
+
+      const cartoonBtn = document.getElementById('typeCartoonBtn');
+      const transBtn = document.getElementById('typeTransparentBtn');
+      if (cartoonBtn) {
+        cartoonBtn.className = !isTrans
+          ? 'p-2.5 rounded-2xl border-2 border-pink-500 bg-pink-50/70 text-xs font-extrabold text-pink-700 transition'
+          : 'p-2.5 rounded-2xl border-2 border-slate-200 hover:border-pink-200 bg-white text-xs font-extrabold text-slate-700 transition';
+      }
+      if (transBtn) {
+        transBtn.className = isTrans
+          ? 'p-2.5 rounded-2xl border-2 border-pink-500 bg-pink-50/70 text-xs font-extrabold text-pink-700 transition'
+          : 'p-2.5 rounded-2xl border-2 border-slate-200 hover:border-pink-200 bg-white text-xs font-extrabold text-slate-700 transition';
+      }
+
+      document.getElementById('stepCartoonCard')?.classList.toggle('hidden', isTrans);
+      document.getElementById('line3InputWrapper')?.classList.toggle('hidden', !isTrans);
+      const hint = document.getElementById('step1SizeHint');
+      if (hint) hint.textContent = isTrans ? 'Transparent • Teks Sahaja' : 'Saiz: 3cm × 1cm';
+
+      if (isTrans && !state.packageId.startsWith('transparent-')) {
+        state.packageId = 'transparent-1line';
+        if (state.textColor.toLowerCase() === '#ffffff') {
+          state.textColor = '#0F172A';
+        }
+      } else if (!isTrans && state.packageId.startsWith('transparent-')) {
+        state.packageId = 'cartoon-50';
+      }
+
+      state.savedDesigns = [];
+      state.editingDesignIndex = null;
+      renderPackageGrid();
+      renderColorSwatches();
+      updatePackageUI();
+      renderSavedDesignsList();
+      renderLivePreview();
+    }
+
+    function renderPackageGrid() {
+      const grid = document.getElementById('packageGrid');
+      if (!grid) return;
+      const filteredPkgs = PACKAGES.filter(p => (p.type || 'CARTOON') === state.stickerType);
+      grid.innerHTML = filteredPkgs.map(pkg => {
+        const selected = pkg.id === state.packageId;
+        return `
+          <button type="button" onclick="selectPackage('${pkg.id}')"
+            class="text-left p-3.5 rounded-2xl border-2 transition-all flex flex-col justify-between gap-2 ${selected
+              ? 'border-pink-500 bg-pink-50/70 shadow-sm'
+              : 'border-slate-200 hover:border-pink-200 bg-white'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${selected ? 'bg-pink-600 text-white' : 'bg-slate-100 text-slate-700'}">
+                ${escapeHtml(pkg.badge)}
+              </span>
+              ${pkg.description ? `<span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${escapeHtml(pkg.description)}</span>` : ''}
+            </div>
+            <div>
+              <div class="font-sticker text-lg font-bold text-slate-900">${escapeHtml(pkg.name)}</div>
+              <div class="text-[11px] font-semibold text-slate-500">Maks ${pkg.maxDesigns} design</div>
+            </div>
+            <div class="font-sticker text-xl font-extrabold ${selected ? 'text-pink-600' : 'text-slate-800'}">
+              ${escapeHtml(pkg.priceLabel)}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPackage(pkgId) {
+      state.packageId = pkgId;
+      const pkg = getActivePackage();
+      if (state.savedDesigns.length > pkg.maxDesigns) {
+        state.savedDesigns = state.savedDesigns.slice(0, pkg.maxDesigns);
+        showToast(`Pakej ini maksimum ${pkg.maxDesigns} design — senarai disesuaikan.`, 'info');
+      }
+      renderPackageGrid();
+      updatePackageUI();
+      renderSavedDesignsList();
+      renderLivePreview();
+    }
+
+    function updatePackageUI() {
+      const pkg = getActivePackage();
+      const fee = getDeliveryFee();
+      const totalPrice = getOrderTotalPrice(pkg);
+      document.getElementById('qrAmountDisplay').textContent = `RM ${totalPrice}`;
+      document.getElementById('qrAmountInline').textContent = `RM ${totalPrice}`;
+      document.getElementById('summaryPkgText').textContent = fee > 0
+        ? `${pkg.pcsLabel} + Delivery RM ${fee}`
+        : `${pkg.pcsLabel} • Pickup`;
+      document.getElementById('summaryPriceText').textContent = `RM ${totalPrice}`;
+      document.getElementById('previewDesignSummaryPill').textContent = `${pkg.pcsLabel} (Maks ${pkg.maxDesigns} Design)`;
+
+      const pcsEach = Math.floor(pkg.totalPcs / pkg.maxDesigns);
+      document.getElementById('multiDesignRuleText').innerHTML =
+        `Pakej <strong class="text-slate-900">${escapeHtml(pkg.pcsLabel)}</strong> membenarkan sehingga <strong class="text-pink-600">${pkg.maxDesigns} design berbeza</strong> (${pcsEach} pcs setiap design apabila penuh). Tekan butang di bawah untuk simpan design ini &amp; tambah variasi lain, atau terus ke Langkah 6 jika mahu 1 design sahaja.`;
+
+      updateDesignSlotBadge();
+    }
+
+    function updateDesignSlotBadge() {
+      const pkg = getActivePackage();
+      const count = state.savedDesigns.length;
+      document.getElementById('designCountBadge').textContent = `${count} / ${pkg.maxDesigns} Design`;
+
+      const saveIcon = document.getElementById('saveDesignBtnIcon');
+      const saveText = document.getElementById('saveDesignBtnText');
+      const cancelBtn = document.getElementById('cancelEditDesignBtn');
+
+      if (state.editingDesignIndex !== null && state.savedDesigns[state.editingDesignIndex]) {
+        saveIcon.textContent = '💾';
+        saveText.innerHTML = `Kemaskini Design #${state.editingDesignIndex + 1}`;
+        cancelBtn.classList.remove('hidden');
+      } else {
+        saveIcon.textContent = '➕';
+        const nextSlot = Math.min(count + 1, pkg.maxDesigns);
+        saveText.innerHTML = `Simpan Design Ini ke Senarai (<span id="addDesignSlotText">Slot ${nextSlot}/${pkg.maxDesigns}</span>)`;
+        cancelBtn.classList.add('hidden');
+      }
+    }
+
+    function handleNameChange(val) {
+      state.childName = val;
+      const len = val.length;
+      const counter = document.getElementById('charCount');
+      if (counter) counter.textContent = `${len} / 26 huruf`;
+      renderLivePreview();
+    }
+
+    function handleLine2Change(val) {
+      state.childNameLine2 = val;
+      const len = val.length;
+      const counter = document.getElementById('charCountLine2');
+      if (counter) counter.textContent = `${len} / 28 huruf`;
+      renderLivePreview();
+    }
+
+    function handleLine3Change(val) {
+      state.childNameLine3 = val;
+      const len = val.length;
+      const counter = document.getElementById('charCountLine3');
+      if (counter) counter.textContent = `${len} / 28 huruf`;
+      renderLivePreview();
+    }
+
+    function renderFontGrid() {
+      const grid = document.getElementById('fontGrid');
+      if (!grid) return;
+      grid.innerHTML = FONTS.map(f => {
+        const selected = f.id === state.fontId;
+        return `
+          <button type="button" onclick="selectFont('${escapeHtml(f.id)}')"
+            class="p-2.5 rounded-2xl border-2 text-left transition ${selected
+              ? 'border-pink-500 bg-pink-50/80 shadow-xs'
+              : 'border-slate-200 hover:border-pink-200 bg-white'}">
+            <div style="font-family: '${escapeHtml(f.id)}', sans-serif;" class="text-base font-bold text-slate-900 leading-tight truncate">
+              ${escapeHtml(f.label)}
+            </div>
+            <div class="text-[10px] font-semibold text-slate-500 mt-0.5 truncate">${escapeHtml(f.sample)}</div>
+          </button>
+        `;
+      }).join('');
+
+      const activeFont = getActiveFont();
+      const labelEl = document.getElementById('selectedFontLabel');
+      if (labelEl && activeFont) labelEl.textContent = activeFont.label;
+    }
+
+    function selectFont(fontId) {
+      state.fontId = fontId;
+      renderFontGrid();
+      renderLivePreview();
+    }
+
+    function updateFontSizeUI() {
+      const slider = document.getElementById('fontSizeSlider');
+      const label = document.getElementById('fontSizeValueLabel');
+      const val = Number(state.fontScale) || 100;
+      if (slider) slider.value = val;
+      if (label) {
+        const tag = val === 100 ? ' (Normal)' : (val < 100 ? ' (Kecil)' : ' (Besar)');
+        label.textContent = `${val}%${tag}`;
+      }
+    }
+
+    function handleFontSizeChange(val) {
+      const clamped = Math.max(65, Math.min(200, Number(val) || 100));
+      state.fontScale = clamped;
+      updateFontSizeUI();
+      renderLivePreview();
+    }
+
+    function stepFontSize(delta) {
+      handleFontSizeChange((Number(state.fontScale) || 100) + delta);
+    }
+
+    function updateLine2FontSizeUI() {
+      const slider = document.getElementById('fontSizeLine2Slider');
+      const label = document.getElementById('fontSizeLine2ValueLabel');
+      const val = Number(state.fontScaleLine2) || 100;
+      if (slider) slider.value = val;
+      if (label) {
+        const tag = val === 100 ? ' (Normal)' : (val < 100 ? ' (Kecil)' : ' (Besar)');
+        label.textContent = `${val}%${tag}`;
+      }
+    }
+
+    function handleLine2FontSizeChange(val) {
+      const clamped = Math.max(60, Math.min(200, Number(val) || 100));
+      state.fontScaleLine2 = clamped;
+      updateLine2FontSizeUI();
+      renderLivePreview();
+    }
+
+    function stepLine2FontSize(delta) {
+      handleLine2FontSizeChange((Number(state.fontScaleLine2) || 100) + delta);
+    }
+
+    function updateIconSizeUI() {
+      const slider = document.getElementById('iconSizeSlider');
+      const label = document.getElementById('iconSizeValueLabel');
+      const val = Number(state.iconScale) || 100;
+      if (slider) slider.value = val;
+      if (label) {
+        const tag = val === 100 ? ' (Normal)' : (val < 100 ? ' (Kecil)' : ' (Besar)');
+        label.textContent = `${val}%${tag}`;
+      }
+    }
+
+    function handleIconSizeChange(val) {
+      const clamped = Math.max(60, Math.min(160, Number(val) || 100));
+      state.iconScale = clamped;
+      updateIconSizeUI();
+      renderLivePreview();
+    }
+
+    function stepIconSize(delta) {
+      handleIconSizeChange((Number(state.iconScale) || 100) + delta);
+    }
+
+    function updateTextOffsetUI() {
+      const label = document.getElementById('textOffsetLabel');
+      if (!label) return;
+      const x = Number(state.textOffsetX) || 0;
+      const y = Number(state.textOffsetY) || 0;
+      label.textContent = (x === 0 && y === 0) ? 'Tengah (0, 0)' : `X: ${x > 0 ? '+' + x : x}, Y: ${y > 0 ? '+' + y : y}`;
+    }
+
+    function nudgeTextOffset(dx, dy) {
+      state.textOffsetX = Math.max(-40, Math.min(40, (Number(state.textOffsetX) || 0) + dx));
+      state.textOffsetY = Math.max(-24, Math.min(24, (Number(state.textOffsetY) || 0) + dy));
+      updateTextOffsetUI();
+      renderLivePreview();
+    }
+
+    function resetTextOffset() {
+      state.textOffsetX = 0;
+      state.textOffsetY = 0;
+      updateTextOffsetUI();
+      renderLivePreview();
+    }
+
+    function updateIconOffsetUI() {
+      const label = document.getElementById('iconOffsetLabel');
+      if (!label) return;
+      const x = Number(state.iconOffsetX) || 0;
+      const y = Number(state.iconOffsetY) || 0;
+      label.textContent = (x === 0 && y === 0) ? 'Tengah (0, 0)' : `X: ${x > 0 ? '+' + x : x}, Y: ${y > 0 ? '+' + y : y}`;
+    }
+
+    function nudgeIconOffset(dx, dy) {
+      state.iconOffsetX = Math.max(-40, Math.min(40, (Number(state.iconOffsetX) || 0) + dx));
+      state.iconOffsetY = Math.max(-24, Math.min(24, (Number(state.iconOffsetY) || 0) + dy));
+      updateIconOffsetUI();
+      renderLivePreview();
+    }
+
+    function resetIconOffset() {
+      state.iconOffsetX = 0;
+      state.iconOffsetY = 0;
+      updateIconOffsetUI();
+      renderLivePreview();
+    }
+
+    function renderCategoryTabs() {
+      const tabsEl = document.getElementById('characterCategoryTabs');
+      if (!tabsEl) return;
+      const allChars = getAllCharacters().filter(c => c.visible !== false);
+      const categories = ['ALL', ...new Set(allChars.map(c => c.category).filter(Boolean))];
+
+      if (!categories.includes(state.characterCategory)) {
+        state.characterCategory = 'ALL';
+      }
+
+      tabsEl.innerHTML = categories.map(cat => {
+        const active = state.characterCategory === cat;
+        const label = cat === 'ALL' ? 'Semua' : cat;
+        return `
+          <button type="button" onclick="selectCharacterCategory('${escapeHtml(cat)}')"
+            class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${active
+              ? 'bg-pink-600 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+            ${escapeHtml(label)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCharacterCategory(category) {
+      state.characterCategory = category;
+      renderCategoryTabs();
+      renderCharacterGrid();
+    }
+
+    function renderCharacterGrid() {
+      const grid = document.getElementById('characterGrid');
+      if (!grid) return;
+      const allChars = getAllCharacters().filter(c => c.visible !== false);
+      const filtered = state.characterCategory === 'ALL'
+        ? allChars
+        : allChars.filter(c => c.category === state.characterCategory);
+
+      grid.innerHTML = filtered.map(c => {
+        const selected = c.id === state.characterId;
+        const visual = c.isCustomImage
+          ? `<img src="${c.imageData}" alt="${escapeHtml(c.name)}" class="w-11 h-11 object-contain mx-auto" />`
+          : `<div class="w-11 h-11 mx-auto">${c.svg}</div>`;
+
+        return `
+          <button type="button" onclick="selectCharacter('${c.id}')"
+            class="p-2.5 rounded-2xl border-2 transition flex flex-col items-center justify-center gap-1 ${selected
+              ? 'border-pink-500 bg-pink-50/80 shadow-xs'
+              : 'border-slate-200 hover:border-pink-200 bg-white'}">
+            ${visual}
+            <span class="text-[11px] font-bold text-slate-800 truncate w-full text-center">${escapeHtml(c.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeChar = getActiveCharacter();
+      const nameBadge = document.getElementById('selectedCharName');
+      if (nameBadge && activeChar) nameBadge.textContent = activeChar.name;
+    }
+
+    function selectCharacter(charId) {
+      state.characterId = charId;
+      renderCharacterGrid();
+      renderLivePreview();
+    }
+
+    function handleCustomerCustomIconUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 260;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const pngData = canvas.toDataURL('image/png');
+
+          const cleanLabel = file.name.replace(/\.[^/.]+$/, '').slice(0, 18) || 'Ikon Sendiri';
+          state.customCustomerIcon = {
+            id: 'customer-custom',
+            name: cleanLabel,
+            category: 'Ikon Anda',
+            visible: true,
+            isCustomImage: true,
+            imageData: pngData
+          };
+          state.characterId = 'customer-custom';
+          state.characterCategory = 'ALL';
+
+          document.getElementById('customerCustomIconStatus').classList.remove('hidden');
+          document.getElementById('customerCustomIconLabel').textContent = file.name;
+          document.getElementById('clearCustomerIconBtn').classList.remove('hidden');
+
+          renderCategoryTabs();
+          renderCharacterGrid();
+          renderLivePreview();
+          showToast('Ikon sendiri berjaya dimuat naik!', 'success');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomerCustomIcon() {
+      state.customCustomerIcon = null;
+      document.getElementById('customerCustomIconInput').value = '';
+      document.getElementById('customerCustomIconStatus').classList.add('hidden');
+      document.getElementById('clearCustomerIconBtn').classList.add('hidden');
+      if (state.characterId === 'customer-custom') {
+        state.characterId = BUILTIN_CHARACTERS[0].id;
+      }
+      renderCategoryTabs();
+      renderCharacterGrid();
+      renderLivePreview();
+    }
+
+    function renderColorSwatches() {
+      const bgGrid = document.getElementById('bgSwatchGrid');
+      const textGrid = document.getElementById('textSwatchGrid');
+      if (!bgGrid || !textGrid) return;
+
+      bgGrid.innerHTML = BG_COLORS.map(sw => {
+        const active = state.bgColor.toLowerCase() === sw.hex.toLowerCase();
+        return `
+          <button type="button" title="${escapeHtml(sw.name)}" onclick="selectBgColor('${sw.hex}', '${escapeHtml(sw.name)}')"
+            style="background-color: ${sw.hex};"
+            class="w-9 h-9 rounded-full border-2 transition ${active ? 'border-pink-600 ring-2 ring-pink-300 scale-110' : 'border-slate-300 hover:scale-105'}"></button>
+        `;
+      }).join('') + `
+        <label title="Pilih Warna Palet" class="w-9 h-9 rounded-full border-2 border-dashed border-pink-400 bg-gradient-to-tr from-pink-200 via-amber-200 to-sky-200 flex items-center justify-center text-xs font-extrabold text-slate-800 cursor-pointer hover:scale-105 transition">
+          +
+          <input type="color" value="${escapeHtml(state.bgColor)}" oninput="selectBgColor(this.value, 'Warna Palet')" class="sr-only" />
+        </label>
+      `;
+
+      textGrid.innerHTML = TEXT_COLORS.map(sw => {
+        const active = state.textColor.toLowerCase() === sw.hex.toLowerCase();
+        return `
+          <button type="button" title="${escapeHtml(sw.name)}" onclick="selectTextColor('${sw.hex}', '${escapeHtml(sw.name)}')"
+            style="background-color: ${sw.hex};"
+            class="w-9 h-9 rounded-full border-2 transition ${active ? 'border-pink-600 ring-2 ring-pink-300 scale-110' : 'border-slate-300 hover:scale-105'}"></button>
+        `;
+      }).join('') + `
+        <label title="Pilih Warna Palet" class="w-9 h-9 rounded-full border-2 border-dashed border-pink-400 bg-gradient-to-tr from-rose-200 via-purple-200 to-indigo-200 flex items-center justify-center text-xs font-extrabold text-slate-800 cursor-pointer hover:scale-105 transition">
+          +
+          <input type="color" value="${escapeHtml(state.textColor)}" oninput="selectTextColor(this.value, 'Warna Palet')" class="sr-only" />
+        </label>
+      `;
+
+      const bgMatched = BG_COLORS.find(c => c.hex.toLowerCase() === state.bgColor.toLowerCase());
+      document.getElementById('selectedBgName').textContent = bgMatched ? bgMatched.name : state.bgColor.toUpperCase();
+
+      const textMatched = TEXT_COLORS.find(c => c.hex.toLowerCase() === state.textColor.toLowerCase());
+      document.getElementById('selectedTextName').textContent = textMatched ? textMatched.name : state.textColor.toUpperCase();
+    }
+
+    function selectBgColor(hex, labelName) {
+      state.bgColor = hex;
+      document.getElementById('selectedBgName').textContent = labelName || hex;
+      renderColorSwatches();
+      renderLivePreview();
+    }
+
+    function selectTextColor(hex, labelName) {
+      state.textColor = hex;
+      document.getElementById('selectedTextName').textContent = labelName || hex;
+      renderColorSwatches();
+      renderLivePreview();
+    }
+
+    function toggleMascotSide() {
+      state.mascotSide = state.mascotSide === 'left' ? 'right' : 'left';
+      document.getElementById('mascotSideLabel').textContent = state.mascotSide === 'left' ? 'Kiri' : 'Kanan';
+      renderLivePreview();
+    }
+
+    // 8. MULTI-DESIGN BUNDLE HANDLERS
+    function getCurrentDesignSnapshot() {
+      const activeChar = getActiveCharacter();
+      return {
+        stickerType: state.stickerType,
+        childName: (state.childName || '').trim() || 'Sora',
+        childNameLine2: (state.childNameLine2 || '').trim(),
+        childNameLine3: (state.childNameLine3 || '').trim(),
+        fontId: state.fontId,
+        fontScale: Number(state.fontScale) || 100,
+        fontScaleLine2: Number(state.fontScaleLine2) || 100,
+        iconScale: Number(state.iconScale) || 100,
+        textOffsetX: Number(state.textOffsetX) || 0,
+        textOffsetY: Number(state.textOffsetY) || 0,
+        iconOffsetX: Number(state.iconOffsetX) || 0,
+        iconOffsetY: Number(state.iconOffsetY) || 0,
+        characterId: activeChar ? activeChar.id : BUILTIN_CHARACTERS[0].id,
+        customCustomerIcon: (activeChar && activeChar.id === 'customer-custom')
+          ? { ...activeChar }
+          : (state.customCustomerIcon ? { ...state.customCustomerIcon } : null),
+        bgColor: state.bgColor,
+        textColor: state.textColor,
+        mascotSide: state.mascotSide
+      };
+    }
+
+    function addCurrentDesignToBundle() {
+      const pkg = getActivePackage();
+      const snap = getCurrentDesignSnapshot();
+
+      if (state.editingDesignIndex !== null && state.savedDesigns[state.editingDesignIndex] !== undefined) {
+        state.savedDesigns[state.editingDesignIndex] = snap;
+        const updatedIdx = state.editingDesignIndex;
+        state.editingDesignIndex = null;
+        updateDesignSlotBadge();
+        renderSavedDesignsList();
+        renderLivePreview();
+        showToast(`Design #${updatedIdx + 1} dikemaskini!`, 'success');
+        return;
+      }
+
+      if (state.savedDesigns.length >= pkg.maxDesigns) {
+        showToast(`Pakej ${pkg.pcsLabel} hanya membenarkan maksimum ${pkg.maxDesigns} design.`, 'error');
+        return;
+      }
+
+      state.savedDesigns.push(snap);
+      updateDesignSlotBadge();
+      renderSavedDesignsList();
+      renderLivePreview();
+      showToast(`Design #${state.savedDesigns.length} disimpan ke senarai!`, 'success');
+    }
+
+    function editSavedDesign(index) {
+      const item = state.savedDesigns[index];
+      if (!item) return;
+
+      state.editingDesignIndex = index;
+      state.childName = item.childName;
+      state.childNameLine2 = item.childNameLine2 || '';
+      state.fontId = item.fontId;
+      state.fontScale = Number(item.fontScale) || 100;
+      state.fontScaleLine2 = Number(item.fontScaleLine2) || 100;
+      state.iconScale = Number(item.iconScale) || 100;
+      state.textOffsetX = Number(item.textOffsetX) || 0;
+      state.textOffsetY = Number(item.textOffsetY) || 0;
+      state.iconOffsetX = Number(item.iconOffsetX) || 0;
+      state.iconOffsetY = Number(item.iconOffsetY) || 0;
+      state.bgColor = item.bgColor;
+      state.textColor = item.textColor;
+      state.mascotSide = item.mascotSide || 'left';
+      state.customCustomerIcon = item.customCustomerIcon ? { ...item.customCustomerIcon } : null;
+      state.characterId = item.characterId;
+
+      document.getElementById('childNameInput').value = state.childName;
+      document.getElementById('charCount').textContent = `${state.childName.length} / 26 huruf`;
+      document.getElementById('childNameLine2Input').value = state.childNameLine2;
+      document.getElementById('charCountLine2').textContent = `${state.childNameLine2.length} / 28 huruf`;
+      document.getElementById('mascotSideLabel').textContent = state.mascotSide === 'left' ? 'Kiri' : 'Kanan';
+
+      updateFontSizeUI();
+      updateLine2FontSizeUI();
+      updateIconSizeUI();
+      updateTextOffsetUI();
+      updateIconOffsetUI();
+      renderFontGrid();
+      renderCategoryTabs();
+      renderCharacterGrid();
+      renderColorSwatches();
+      updateDesignSlotBadge();
+      renderSavedDesignsList();
+      renderLivePreview();
+      showToast(`Sedang mengedit Design #${index + 1}`, 'info');
+    }
+
+    function cancelEditDesign() {
+      state.editingDesignIndex = null;
+      updateDesignSlotBadge();
+      renderSavedDesignsList();
+      renderLivePreview();
+    }
+
+    function removeSavedDesign(index) {
+      state.savedDesigns.splice(index, 1);
+      if (state.editingDesignIndex === index) {
+        state.editingDesignIndex = null;
+      } else if (state.editingDesignIndex !== null && state.editingDesignIndex > index) {
+        state.editingDesignIndex -= 1;
+      }
+      updateDesignSlotBadge();
+      renderSavedDesignsList();
+      renderLivePreview();
+    }
+
+    function renderSavedDesignsList() {
+      const container = document.getElementById('savedDesignsList');
+      if (!container) return;
+
+      if (state.savedDesigns.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = state.savedDesigns.map((d, idx) => {
+        const isEditing = state.editingDesignIndex === idx;
+        const scaleLabel = d.fontScale && d.fontScale !== 100 ? ` • ${d.fontScale}%` : '';
+        const line2Preview = d.childNameLine2 ? ` / ${escapeHtml(d.childNameLine2)}` : '';
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border ${isEditing ? 'border-pink-500 bg-pink-50/70' : 'border-slate-200 bg-slate-50'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full bg-pink-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(d.childName)}${line2Preview}</div>
+                <div class="text-[10px] font-semibold text-slate-500 truncate">Font: ${escapeHtml(d.fontId)}${scaleLabel}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="editSavedDesign(${idx})"
+                class="px-2.5 py-1 rounded-lg bg-white hover:bg-pink-50 text-pink-700 border border-pink-200 text-[11px] font-bold transition">
+                ✏️ Edit
+              </button>
+              <button type="button" onclick="removeSavedDesign(${idx})"
+                class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold transition">
+                Buang
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 9. STICKER PREVIEW BUILDER (3cm x 1cm RATIO)
+    function resolveCharacterForDesign(designObj) {
+      if (designObj.customCustomerIcon && designObj.characterId === 'customer-custom') {
+        return designObj.customCustomerIcon;
+      }
+      const all = [...BUILTIN_CHARACTERS, ...state.customCharacters, ...(state.customCustomerIcon ? [state.customCustomerIcon] : [])];
+      return all.find(c => c.id === designObj.characterId) || BUILTIN_CHARACTERS[0];
+    }
+
+    function buildSingleStickerHTML(designObj) {
+      const isTrans = (designObj.stickerType || state.stickerType) === 'TRANSPARENT';
+      const displayName = (designObj.childName || '').trim() || 'Sora';
+      const displayLine2 = (designObj.childNameLine2 || '').trim();
+      const displayLine3 = isTrans ? (designObj.childNameLine3 || '').trim() : '';
+      const fontFamily = designObj.fontId || 'Fredoka';
+      const textHex = designObj.textColor || (isTrans ? '#0F172A' : '#FFFFFF');
+      const scaleRatio = (Number(designObj.fontScale) || 100) / 100;
+      const line2ScaleRatio = (Number(designObj.fontScaleLine2) || 100) / 100;
+      const offsetX = Number(designObj.textOffsetX) || 0;
+      const offsetY = Number(designObj.textOffsetY) || 0;
+
+      if (isTrans) {
+        const lineCount = 1 + (displayLine2 ? 1 : 0) + (displayLine3 ? 1 : 0);
+        const baseRem = lineCount === 1 ? 1.85 : (lineCount === 2 ? 1.35 : 1.05);
+        const computedRem = (baseRem * scaleRatio).toFixed(2);
+        const line2Rem = (0.9 * line2ScaleRatio).toFixed(2);
+        return `
+          <div class="w-full max-w-[330px] rounded-2xl border-2 border-dashed border-slate-400 px-4 py-4 flex flex-col items-center justify-center text-center"
+            style="background-image: linear-gradient(45deg, #f1f5f9 25%, transparent 25%), linear-gradient(-45deg, #f1f5f9 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f1f5f9 75%), linear-gradient(-45deg, transparent 75%, #f1f5f9 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0px; background-color: #ffffff; aspect-ratio: 3 / 1;">
+            <div style="font-family: '${fontFamily}', sans-serif; color: ${textHex}; font-size: ${computedRem}rem; font-weight: 700; transform: translate(${offsetX}px, ${offsetY}px); line-height: 1.1; word-break: break-word;">
+              <div>${escapeHtml(displayName)}</div>
+              ${displayLine2 ? `<div style="font-size: ${line2Rem}rem; font-weight: 600;">${escapeHtml(displayLine2)}</div>` : ''}
+              ${displayLine3 ? `<div style="font-size: ${line2Rem}rem; font-weight: 600;">${escapeHtml(displayLine3)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      const charItem = resolveCharacterForDesign(designObj);
+      const charVisual = charItem && charItem.isCustomImage
+        ? `<img src="${charItem.imageData}" alt="${escapeHtml(charItem.name)}" class="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0" />`
+        : `<div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0">${charItem ? charItem.svg : BUILTIN_CHARACTERS[0].svg}</div>`;
+
+      const side = designObj.mascotSide || 'left';
+      const mascotClass = side === 'left' ? 'mascot-pop-left mr-2 shrink-0 flex items-center justify-center' : 'mascot-pop-right ml-2 shrink-0 flex items-center justify-center order-2';
+      const textClass = side === 'left'
+        ? 'flex-1 h-full flex flex-col items-center justify-center text-center px-1 overflow-visible'
+        : 'flex-1 h-full flex flex-col items-center justify-center text-center px-1 overflow-visible order-1';
+      const bgHex = designObj.bgColor || '#F9A8D4';
+      const iconScaleRatio = (Number(designObj.iconScale) || 100) / 100;
+      const baseRem = displayLine2 ? 1.38 : 1.75;
+      const computedRem = (baseRem * scaleRatio).toFixed(2);
+      const line2Rem = (0.85 * line2ScaleRatio).toFixed(2);
+      const iconOffsetX = Number(designObj.iconOffsetX) || 0;
+      const iconOffsetY = Number(designObj.iconOffsetY) || 0;
+
+      const textInnerHtml = displayLine2
+        ? `<span style="line-height: 1.05; word-break: break-word;">${escapeHtml(displayName)}</span>
+           <span style="font-size: ${line2Rem}rem; font-weight: 600; line-height: 1.1; opacity: 0.96; margin-top: 2px; word-break: break-word;">${escapeHtml(displayLine2)}</span>`
+        : `<span style="line-height: 1.05; word-break: break-word;">${escapeHtml(displayName)}</span>`;
+
+      return `
+        <div class="sticker-diecut-wrapper w-full max-w-[330px]">
+          <div class="sticker-pill-card" style="background-color: ${bgHex};">
+            <div class="sticker-pill-dashed">
+              <div class="${mascotClass}" style="transform: translate(${iconOffsetX}px, ${iconOffsetY}px) scale(${iconScaleRatio}); transform-origin: center;">${charVisual}</div>
+              <div class="${textClass}" style="font-family: '${fontFamily}', sans-serif; color: ${textHex}; font-size: ${computedRem}rem; font-weight: 700; transform: translate(${offsetX}px, ${offsetY}px);">
+                ${textInnerHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLivePreview() {
+      const container = document.getElementById('liveStickerRender');
+      if (!container) return;
+
+      const currentSnap = getCurrentDesignSnapshot();
+
+      if (state.savedDesigns.length > 0) {
+        const itemsHtml = state.savedDesigns.map((d, idx) => {
+          const isEditing = state.editingDesignIndex === idx;
+          return `
+            <div class="w-full flex flex-col items-center gap-1 p-1.5 rounded-2xl ${isEditing ? 'ring-2 ring-pink-500 bg-white/50' : ''}">
+              <div class="w-full max-w-[330px] flex items-center justify-between px-1">
+                <span class="text-[10px] font-extrabold text-slate-600 bg-white/90 px-2 py-0.5 rounded-full shadow-2xs">
+                  Design #${idx + 1} ${isEditing ? '(Sedang Diedit)' : ''}
+                </span>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="editSavedDesign(${idx})"
+                    class="px-2 py-0.5 rounded-full bg-white hover:bg-pink-50 text-pink-700 border border-pink-200 text-[10px] font-extrabold shadow-2xs transition">
+                    ✏️ Edit
+                  </button>
+                  <button type="button" onclick="removeSavedDesign(${idx})"
+                    class="px-2 py-0.5 rounded-full bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-extrabold shadow-2xs transition">
+                    Buang
+                  </button>
+                </div>
+              </div>
+              ${buildSingleStickerHTML(d)}
+            </div>
+          `;
+        }).join('');
+
+        const activeSlotBanner = state.editingDesignIndex === null ? `
+          <div class="w-full pt-2 mt-1 border-t border-pink-200/70 flex flex-col items-center gap-1">
+            <span class="text-[10px] font-extrabold text-pink-700 bg-white/90 px-2.5 py-0.5 rounded-full">
+              ✨ Design Baharu (Belum Disimpan)
+            </span>
+            ${buildSingleStickerHTML(currentSnap)}
+          </div>
+        ` : '';
+
+        container.innerHTML = itemsHtml + activeSlotBanner;
+      } else {
+        container.innerHTML = buildSingleStickerHTML(currentSnap);
+      }
+    }
+
+    // 10. HIGH-RES PRINT CANVAS GENERATOR (EXACT 3CM X 1CM RATIO = 900x300 PX @ ~762 DPI)
+    function loadImageFromSrc(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function renderStickerToCanvas(designObj, fourUp = false) {
+      // Exact 3:1 aspect ratio matching 3cm x 1cm sticker size (preview max-w is 330px -> ~2.727x scale)
+      const singleW = 900;
+      const singleH = 300;
+      const previewToCanvas = singleW / 330;
+      const canvas = document.createElement('canvas');
+      canvas.width = singleW;
+      canvas.height = fourUp ? (singleH * 4 + 90) : singleH;
+      const ctx = canvas.getContext('2d');
+
+      const fontId = designObj.fontId || 'Fredoka';
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.load(`700 48px "${fontId}"`);
+          await document.fonts.ready;
+        } catch (_) {}
+      }
+
+      const charItem = resolveCharacterForDesign(designObj);
+      let charImg = null;
+      if (charItem) {
+        if (charItem.isCustomImage && charItem.imageData) {
+          charImg = await loadImageFromSrc(charItem.imageData).catch(() => null);
+        } else if (charItem.svg) {
+          const svgBlob = new Blob([charItem.svg], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+          charImg = await loadImageFromSrc(url).catch(() => null);
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      const drawOneSticker = (stripOffsetY) => {
+        const borderW = Math.round(4 * previewToCanvas);
+        const w = singleW;
+        const h = singleH;
+        const radius = h / 2;
+
+        ctx.save();
+        ctx.translate(0, stripOffsetY);
+
+        // Outer white die-cut border (matches .sticker-pill-card 4px border)
+        ctx.beginPath();
+        ctx.roundRect(0, 0, w, h, radius);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+
+        // Inner colored pill
+        const innerW = w - borderW * 2;
+        const innerH = h - borderW * 2;
+        const innerR = innerH / 2;
+        ctx.beginPath();
+        ctx.roundRect(borderW, borderW, innerW, innerH, innerR);
+        ctx.fillStyle = designObj.bgColor || '#F9A8D4';
+        ctx.fill();
+
+        // White dashed stitching (matches padding: 4px + .sticker-pill-dashed)
+        const dashInset = borderW + Math.round(4 * previewToCanvas);
+        const dashW = w - dashInset * 2;
+        const dashH = h - dashInset * 2;
+        const dashR = dashH / 2;
+        ctx.save();
+        ctx.setLineDash([12, 10]);
+        ctx.lineWidth = Math.round(2.5 * previewToCanvas);
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.beginPath();
+        ctx.roundRect(dashInset, dashInset, dashW, dashH, dashR);
+        ctx.stroke();
+        ctx.restore();
+
+        // Match preview flex geometry: padding 4px 16px, mascot w-20 (80px), margin -10px + 8px gap
+        const padX = Math.round(16 * previewToCanvas);
+        const side = designObj.mascotSide || 'left';
+        const iconScaleRatio = (Number(designObj.iconScale) || 100) / 100;
+        const baseCharSize = Math.round(80 * previewToCanvas);
+        const popOverlap = Math.round(10 * previewToCanvas);
+        const iconGap = Math.round(8 * previewToCanvas);
+        const iconShiftX = (Number(designObj.iconOffsetX) || 0) * previewToCanvas;
+        const iconShiftY = (Number(designObj.iconOffsetY) || 0) * previewToCanvas;
+
+        const slotLeft = side === 'left'
+          ? (dashInset + padX - popOverlap)
+          : (w - dashInset - padX + popOverlap - baseCharSize);
+        const slotCenterX = slotLeft + (baseCharSize / 2) + iconShiftX;
+        const slotCenterY = (h / 2) + iconShiftY;
+
+        if (charImg) {
+          const boxSize = baseCharSize * iconScaleRatio;
+          const natW = charImg.naturalWidth || charImg.width || 100;
+          const natH = charImg.naturalHeight || charImg.height || 100;
+          const fit = Math.min(boxSize / natW, boxSize / natH);
+          const drawW = natW * fit;
+          const drawH = natH * fit;
+          ctx.drawImage(charImg, slotCenterX - drawW / 2, slotCenterY - drawH / 2, drawW, drawH);
+        }
+
+        const text = (designObj.childName || 'Sora').trim();
+        const textLine2 = (designObj.childNameLine2 || '').trim();
+        const scaleRatio = (Number(designObj.fontScale) || 100) / 100;
+        const line2ScaleRatio = (Number(designObj.fontScaleLine2) || 100) / 100;
+        const textShiftX = (Number(designObj.textOffsetX) || 0) * previewToCanvas;
+        const textShiftY = (Number(designObj.textOffsetY) || 0) * previewToCanvas;
+        const baseFontPx = (textLine2 ? 1.38 : 1.75) * 16 * previewToCanvas;
+        const fontPx = Math.round(baseFontPx * scaleRatio);
+
+        ctx.fillStyle = designObj.textColor || '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const textAreaLeft = side === 'left'
+          ? (slotLeft + baseCharSize + iconGap)
+          : (dashInset + padX);
+        const textAreaRight = side === 'left'
+          ? (w - dashInset - padX)
+          : (slotLeft - iconGap);
+        const maxTextWidth = Math.max(60, textAreaRight - textAreaLeft - 8);
+        const textCenterX = ((textAreaLeft + textAreaRight) / 2) + textShiftX;
+        const textCenterY = (h / 2) + textShiftY;
+
+        const wrapCanvasLines = (rawStr, maxW) => {
+          const words = rawStr.split(/\s+/).filter(Boolean);
+          if (words.length === 0) return [];
+          const lines = [];
+          let current = '';
+          for (const word of words) {
+            const candidate = current ? `${current} ${word}` : word;
+            if (ctx.measureText(candidate).width <= maxW) {
+              current = candidate;
+            } else {
+              if (current) lines.push(current);
+              if (ctx.measureText(word).width <= maxW) {
+                current = word;
+              } else {
+                let chunk = '';
+                for (const ch of word) {
+                  if (ctx.measureText(chunk + ch).width <= maxW) {
+                    chunk += ch;
+                  } else {
+                    if (chunk) lines.push(chunk);
+                    chunk = ch;
+                  }
+                }
+                current = chunk;
+              }
+            }
+          }
+          if (current) lines.push(current);
+          return lines;
+        };
+
+        if (textLine2) {
+          const line2Px = Math.round(0.85 * 16 * previewToCanvas * line2ScaleRatio);
+          ctx.font = `700 ${fontPx}px "${fontId}", "Fredoka", sans-serif`;
+          const wrapped1 = wrapCanvasLines(text, maxTextWidth);
+          ctx.font = `600 ${line2Px}px "${fontId}", "Fredoka", sans-serif`;
+          const wrapped2 = wrapCanvasLines(textLine2, maxTextWidth);
+
+          const line1H = fontPx * 1.05;
+          const line2H = line2Px * 1.1;
+          const gapPx = 2 * previewToCanvas;
+          const totalH = (wrapped1.length * line1H) + gapPx + (wrapped2.length * line2H);
+          let curY = textCenterY - totalH / 2;
+
+          ctx.font = `700 ${fontPx}px "${fontId}", "Fredoka", sans-serif`;
+          for (const ln of wrapped1) {
+            ctx.fillText(ln, textCenterX, curY + line1H / 2);
+            curY += line1H;
+          }
+          curY += gapPx;
+          ctx.font = `600 ${line2Px}px "${fontId}", "Fredoka", sans-serif`;
+          for (const ln of wrapped2) {
+            ctx.fillText(ln, textCenterX, curY + line2H / 2);
+            curY += line2H;
+          }
+        } else {
+          ctx.font = `700 ${fontPx}px "${fontId}", "Fredoka", sans-serif`;
+          const wrapped = wrapCanvasLines(text, maxTextWidth);
+          const lineH = fontPx * 1.05;
+          const totalH = wrapped.length * lineH;
+          let curY = textCenterY - totalH / 2;
+          for (const ln of wrapped) {
+            ctx.fillText(ln, textCenterX, curY + lineH / 2);
+            curY += lineH;
+          }
+        }
+
+        ctx.restore();
+      };
+
+      if (fourUp) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < 4; i++) {
+          drawOneSticker(i * (singleH + 22));
+        }
+      } else {
+        drawOneSticker(0);
+      }
+
+      return canvas.toDataURL('image/png');
+    }
+
+    async function downloadCurrentPreviewPNG() {
+      const snap = getCurrentDesignSnapshot();
+      const dataUrl = await renderStickerToCanvas(snap, false);
+      const link = document.createElement('a');
+      link.download = `CALLAS-${snap.childName.replace(/\s+/g, '-')}-3x1cm.png`;
+      link.href = dataUrl;
+      link.click();
+      showToast('Contoh sticker (3cm × 1cm) berjaya disimpan!', 'success');
+    }
+
+    async function downloadOrderPrintFile(orderCode, designIdx = 0, fourUp = false) {
+      const order = state.orders.find(o => o.code === orderCode);
+      if (!order) return;
+      const designsList = Array.isArray(order.designs) && order.designs.length > 0 ? order.designs : [order];
+      const targetDesign = designsList[designIdx] || designsList[0];
+      const dataUrl = await renderStickerToCanvas(targetDesign, fourUp);
+      const link = document.createElement('a');
+      const suffix = fourUp ? '4UP-3x1cm' : '1X-3x1cm';
+      link.download = `${order.code}-D${designIdx + 1}-${targetDesign.childName.replace(/\s+/g, '-')}-${suffix}.png`;
+      link.href = dataUrl;
+      link.click();
+      showToast(`Fail print (${suffix}) untuk ${order.code} dimuat turun!`, 'success');
+    }
+
+    // 11. ORDER SUBMISSION & STAFF PIN AUTHENTICATION
+    function normalizePhone(phoneRaw) {
+      const digits = String(phoneRaw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('60')) return digits;
+      if (digits.startsWith('0')) return '60' + digits.slice(1);
+      return '60' + digits;
+    }
+
+    async function submitCustomerOrder(event) {
+      event.preventDefault();
+      if (!state.receiptImageData) {
+        showToast('Sila muat naik resit bayaran terlebih dahulu.', 'error');
+        return;
+      }
+
+      const customerName = document.getElementById('customerNameInput').value.trim();
+      const customerPhone = document.getElementById('customerPhoneInput').value.trim();
+      const deliveryAddress = (document.getElementById('deliveryAddressInput')?.value || '').trim();
+      if (!customerName || !customerPhone) {
+        showToast('Sila isi nama dan nombor WhatsApp anda.', 'error');
+        return;
+      }
+      if (state.fulfillmentMethod === 'DELIVERY' && !deliveryAddress) {
+        showToast('Sila isi alamat untuk delivery.', 'error');
+        return;
+      }
+
+      const pkg = getActivePackage();
+      const deliveryFee = getDeliveryFee();
+      const totalPrice = getOrderTotalPrice(pkg);
+      const designsToSubmit = state.savedDesigns.length > 0
+        ? state.savedDesigns.map(d => ({ ...d }))
+        : [getCurrentDesignSnapshot()];
+
+      const nextNum = 101 + state.orders.length;
+      const orderCode = `STK-${nextNum}`;
+
+      const newOrder = {
+        code: orderCode,
+        customerName,
+        customerPhone,
+        fulfillmentMethod: state.fulfillmentMethod,
+        deliveryFee,
+        deliveryAddress: state.fulfillmentMethod === 'DELIVERY' ? deliveryAddress : '',
+        packageId: pkg.id,
+        packageName: pkg.pcsLabel,
+        stickerSize: '3cm x 1cm',
+        price: totalPrice,
+        designs: designsToSubmit,
+        childName: designsToSubmit[0].childName,
+        childNameLine2: designsToSubmit[0].childNameLine2 || '',
+        fontId: designsToSubmit[0].fontId,
+        fontScale: designsToSubmit[0].fontScale || 100,
+        fontScaleLine2: designsToSubmit[0].fontScaleLine2 || 100,
+        iconScale: designsToSubmit[0].iconScale || 100,
+        textOffsetX: designsToSubmit[0].textOffsetX || 0,
+        textOffsetY: designsToSubmit[0].textOffsetY || 0,
+        iconOffsetX: designsToSubmit[0].iconOffsetX || 0,
+        iconOffsetY: designsToSubmit[0].iconOffsetY || 0,
+        characterId: designsToSubmit[0].characterId,
+        bgColor: designsToSubmit[0].bgColor,
+        textColor: designsToSubmit[0].textColor,
+        mascotSide: designsToSubmit[0].mascotSide,
+        receiptImageData: state.receiptImageData,
+        status: 'QUEUED',
+        createdAtMs: Date.now(),
+        createdAtText: new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      state.orders.unshift(newOrder);
+      updateAdminBadgeCount();
+
+      if (window.cloudBackend && window.cloudBackend.ready) {
+        await window.cloudBackend.saveOrder(newOrder);
+      }
+
+      showOrderConfirmationModal(newOrder);
+      clearReceiptUpload();
+      state.savedDesigns = [];
+      state.editingDesignIndex = null;
+      updateDesignSlotBadge();
+      renderSavedDesignsList();
+      renderLivePreview();
+    }
+
+    function showOrderConfirmationModal(order) {
+      document.getElementById('modalOrderCode').textContent = `#${order.code}`;
+
+      const designsList = Array.isArray(order.designs) && order.designs.length > 0 ? order.designs : [order];
+      document.getElementById('modalStickerPreview').innerHTML = designsList
+        .map((d, idx) => `
+          <div class="w-full flex flex-col items-center gap-1">
+            <span class="text-[10px] font-extrabold text-slate-600 bg-white/90 px-2 py-0.5 rounded-full">Design #${idx + 1}: ${escapeHtml(d.childName)}</span>
+            ${buildSingleStickerHTML(d)}
+          </div>
+        `).join('');
+
+      const designNamesSummary = designsList.map((d, i) => {
+        const l2 = d.childNameLine2 ? ` / ${escapeHtml(d.childNameLine2)}` : '';
+        return `Design #${i + 1}: <strong>${escapeHtml(d.childName)}${l2}</strong> (${escapeHtml(d.fontId)}, ${d.fontScale || 100}%)`;
+      }).join('<br>');
+      const isDelivery = order.fulfillmentMethod === 'DELIVERY';
+      const fulfillmentSummary = isDelivery
+        ? `Delivery (+RM ${order.deliveryFee || DELIVERY_FEE}) — ${escapeHtml(order.deliveryAddress || '-')}`
+        : 'Pickup (Lokasi akan diberitahu selepas sticker siap)';
+      document.getElementById('modalOrderDetails').innerHTML = `
+        <div class="flex justify-between"><span>Pelanggan:</span><strong class="text-slate-900">${escapeHtml(order.customerName)}</strong></div>
+        <div class="flex justify-between"><span>No. WhatsApp:</span><strong class="text-slate-900">${escapeHtml(order.customerPhone)}</strong></div>
+        <div class="flex justify-between"><span>Saiz Sticker:</span><strong class="text-slate-900">Max 3cm × 1cm</strong></div>
+        <div class="flex justify-between gap-2"><span>Terima:</span><strong class="text-slate-900 text-right">${fulfillmentSummary}</strong></div>
+        <div class="flex justify-between"><span>Pakej &amp; Bayaran:</span><strong class="text-pink-600">${escapeHtml(order.packageName)} — RM ${order.price} (PAID)</strong></div>
+        <div class="pt-1.5 border-t border-slate-200 text-[11px] leading-relaxed">${designNamesSummary}</div>
+      `;
+
+      const waLines = [
+        `Hai CALLAS DESIGN! Saya dah buat bayaran & tempahan sticker:`,
+        `• Kod Order: *#${order.code}*`,
+        `• Nama: ${order.customerName}`,
+        `• Pakej: ${order.packageName} (Saiz 3cm × 1cm)`,
+        `• Terima: ${isDelivery ? `Delivery (+RM ${order.deliveryFee || DELIVERY_FEE}) — ${order.deliveryAddress}` : 'Pickup (tunggu info lokasi lepas siap)'}`,
+        `• Jumlah Bayar: RM ${order.price}`,
+        ...designsList.map((d, i) => `• Design #${i + 1}: *${d.childName}${d.childNameLine2 ? ' / ' + d.childNameLine2 : ''}* (Font: ${d.fontId}, Saiz: ${d.fontScale || 100}%)`)
+      ].join('\n');
+
+      document.getElementById('modalWhatsappBtn').href = `https://wa.me/${BOOTH_WHATSAPP_PRIMARY}?text=${encodeURIComponent(waLines)}`;
+      document.getElementById('orderSuccessModal').classList.remove('hidden');
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderSuccessModal').classList.add('hidden');
+    }
+
+    // 12. CUSTOMER ORDER TRACKER (PRIVATE LOOKUP ONLY)
+    function searchCustomerOrder() {
+      const rawQuery = (document.getElementById('trackSearchInput')?.value || '').trim();
+      const container = document.getElementById('trackResultContainer');
+      if (!container) return;
+
+      if (!rawQuery) {
+        showToast('Sila masukkan Kod Tempahan atau No. WhatsApp anda.', 'error');
+        return;
+      }
+
+      const cleanCode = rawQuery.replace(/^#/, '').toUpperCase();
+      const cleanPhone = rawQuery.replace(/\D/g, '');
+
+      const matched = state.orders.filter(o => {
+        const orderCodeMatch = String(o.code || '').toUpperCase() === cleanCode;
+        const orderPhoneDigits = String(o.customerPhone || '').replace(/\D/g, '');
+        const phoneMatch = cleanPhone.length >= 7 && orderPhoneDigits.endsWith(cleanPhone.slice(-8));
+        return orderCodeMatch || phoneMatch;
+      });
+
+      if (matched.length === 0) {
+        container.innerHTML = `
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
+            <div class="text-2xl">🔎</div>
+            <div class="text-sm font-bold text-slate-800">Tempahan Tidak Dijumpai</div>
+            <p class="text-xs text-slate-500">Pastikan kod tempahan (contoh: <strong>STK-101</strong>) atau nombor WhatsApp yang digunakan semasa menempah adalah tepat.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const statusMeta = {
+        QUEUED: { label: 'Dalam Giliran (In Queue)', badge: 'bg-amber-100 text-amber-800', desc: 'Tempahan & resit bayaran diterima. Menunggu giliran cetakan.' },
+        PRINTING: { label: 'Sedang Dicetak (Printing)', badge: 'bg-sky-100 text-sky-800', desc: 'Sticker anda sedang dicetak dan dipotong di mesin booth!' },
+        READY: { label: 'SIAP! 🎉', badge: 'bg-emerald-100 text-emerald-800', desc: 'Sticker anda sudah siap! Untuk Pickup, kami akan maklumkan lokasi pickup di WhatsApp.' }
+      };
+
+      container.innerHTML = matched.map(order => {
+        const st = statusMeta[order.status] || statusMeta.QUEUED;
+        const designsList = Array.isArray(order.designs) && order.designs.length > 0 ? order.designs : [order];
+        return `
+          <div class="p-5 rounded-2xl border-2 border-pink-100 bg-pink-50/40 space-y-3 mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold text-pink-600">#${escapeHtml(order.code)}</span>
+                <h4 class="font-bold text-base text-slate-900">${escapeHtml(order.customerName)} • ${escapeHtml(order.packageName)}</h4>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${st.badge}">${st.label}</span>
+            </div>
+            <p class="text-xs text-slate-600">${st.desc}</p>
+            <div class="cartoon-stage-bg rounded-xl p-3 flex flex-col items-center gap-2 border border-pink-100">
+              ${designsList.map(d => buildSingleStickerHTML(d)).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 13. BOOTH STAFF DASHBOARD, PIN & WHATSAPP NOTIFICATION
+    function verifyStaffPin(event) {
+      event.preventDefault();
+      const entered = document.getElementById('staffPinInput').value.trim();
+      if (entered === STAFF_PIN_CODE) {
+        state.adminUnlocked = true;
+        document.getElementById('staffPinError').classList.add('hidden');
+        document.getElementById('staffPinInput').value = '';
+        document.getElementById('staffPinModal').classList.add('hidden');
+        switchMainView('admin');
+      } else {
+        document.getElementById('staffPinError').classList.remove('hidden');
+      }
+    }
+
+    function closeStaffPinModal() {
+      document.getElementById('staffPinModal').classList.add('hidden');
+      document.getElementById('staffPinError').classList.add('hidden');
+    }
+
+    function lockBoothStaff() {
+      state.adminUnlocked = false;
+      switchMainView('customize');
+      showToast('Akses Booth Staff dikunci.', 'info');
+    }
+
+    function switchAdminSubTab(tabName) {
+      state.adminSubTab = tabName;
+      document.getElementById('adminOrdersPanel').classList.toggle('hidden', tabName !== 'orders');
+      document.getElementById('adminCharsPanel').classList.toggle('hidden', tabName !== 'characters');
+      document.getElementById('adminPaymentPanel').classList.toggle('hidden', tabName !== 'payment');
+
+      const activeBtn = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white shadow-xs transition';
+      const inactiveBtn = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+
+      document.getElementById('subTabOrdersBtn').className = tabName === 'orders' ? activeBtn : inactiveBtn;
+      document.getElementById('subTabCharsBtn').className = tabName === 'characters' ? activeBtn : inactiveBtn;
+      document.getElementById('subTabPaymentBtn').className = tabName === 'payment' ? activeBtn : inactiveBtn;
+
+      if (tabName === 'orders') renderAdminOrders();
+      if (tabName === 'characters') renderAdminCharacterList();
+      if (tabName === 'payment') renderPaymentQrDisplays();
+    }
+
+    function updateAdminBadgeCount() {
+      const pending = state.orders.filter(o => o.status !== 'READY').length;
+      const badge = document.getElementById('adminPendingBadge');
+      if (badge) badge.textContent = String(pending);
+    }
+
+    function setAdminFilter(filterVal) {
+      state.adminFilter = filterVal;
+      const map = {
+        ALL: 'filterAllBtn',
+        QUEUED: 'filterQueuedBtn',
+        PRINTING: 'filterPrintingBtn',
+        READY: 'filterReadyBtn'
+      };
+      Object.entries(map).forEach(([key, btnId]) => {
+        const el = document.getElementById(btnId);
+        if (!el) return;
+        el.className = key === filterVal
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-pink-600 text-white'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200';
+      });
+      renderAdminOrders();
+    }
+
+    function renderAdminOrders() {
+      const grid = document.getElementById('adminOrdersGrid');
+      if (!grid) return;
+
+      const totalSales = state.orders.reduce((sum, o) => sum + (Number(o.price) || 0), 0);
+      const salesEl = document.getElementById('totalSalesCounter');
+      if (salesEl) salesEl.textContent = `💰 Jualan Disahkan: RM ${totalSales}`;
+
+      const filtered = state.adminFilter === 'ALL'
+        ? state.orders
+        : state.orders.filter(o => o.status === state.adminFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-500 text-sm">
+            Tiada tempahan dalam kategori ini buat masa sekarang.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(order => {
+        const designsList = Array.isArray(order.designs) && order.designs.length > 0 ? order.designs : [order];
+        const statusStyles = {
+          QUEUED: 'bg-amber-100 text-amber-800',
+          PRINTING: 'bg-sky-100 text-sky-800',
+          READY: 'bg-emerald-100 text-emerald-800'
+        };
+        const badgeCls = statusStyles[order.status] || statusStyles.QUEUED;
+
+        const designRowsHtml = designsList.map((d, dIdx) => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-extrabold text-slate-800">Design #${dIdx + 1}: ${escapeHtml(d.childName)}${d.childNameLine2 ? ' / ' + escapeHtml(d.childNameLine2) : ''}</span>
+              <span class="text-slate-500 font-semibold">${escapeHtml(d.fontId)} • ${d.fontScale || 100}%</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="downloadOrderPrintFile('${escapeHtml(order.code)}', ${dIdx}, false)"
+                class="flex-1 py-1.5 px-2.5 rounded-lg bg-white hover:bg-pink-50 text-pink-700 border border-pink-200 text-[11px] font-bold transition">
+                ⬇ PNG 1x (3×1cm)
+              </button>
+              <button type="button" onclick="downloadOrderPrintFile('${escapeHtml(order.code)}', ${dIdx}, true)"
+                class="flex-1 py-1.5 px-2.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold transition">
+                🖨️ Sheet 4-Up
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-3.5">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-sticker text-lg font-extrabold text-slate-900">#${escapeHtml(order.code)}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
+                      ✅ PAID RM ${order.price}
+                    </span>
+                  </div>
+                  <div class="text-xs font-bold text-slate-700 mt-0.5">${escapeHtml(order.customerName)} • ${escapeHtml(order.customerPhone)}</div>
+                  <div class="text-[11px] text-slate-400">Pakej ${escapeHtml(order.packageName)} (${designsList.length} design • 3×1cm) • ${escapeHtml(order.createdAtText || '')}</div>
+                  <div class="text-[11px] font-bold ${order.fulfillmentMethod === 'DELIVERY' ? 'text-pink-700' : 'text-slate-600'} mt-0.5">
+                    ${order.fulfillmentMethod === 'DELIVERY'
+                      ? `🛵 Delivery (+RM ${order.deliveryFee || DELIVERY_FEE}): ${escapeHtml(order.deliveryAddress || '-')}`
+                      : '🛍️ Pickup (Maklumkan lokasi di WhatsApp)'}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${badgeCls}">${escapeHtml(order.status)}</span>
+                  <button type="button" onclick="requestDeleteCustomerOrder('${escapeHtml(order.code)}')" title="Padam Order Salah / Berganda"
+                    class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-extrabold transition">
+                    🗑️ Padam
+                  </button>
+                </div>
+              </div>
+
+              ${state.confirmDeleteOrderCode === order.code ? `
+                <div class="flex items-center justify-between gap-2 bg-rose-50 border-2 border-rose-300 rounded-2xl p-2.5">
+                  <span class="text-xs font-extrabold text-rose-800">Padam order #${escapeHtml(order.code)} secara kekal?</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="cancelDeleteCustomerOrder()"
+                      class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">
+                      Batal
+                    </button>
+                    <button type="button" onclick="confirmDeleteCustomerOrder('${escapeHtml(order.code)}')"
+                      class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">
+                      Ya, Padam
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+
+              ${order.receiptImageData ? `
+                <button type="button" onclick="openReceiptViewer('${escapeHtml(order.code)}')"
+                  class="w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                  <span>🧾 Semak Resit Bayaran</span>
+                </button>
+              ` : ''}
+
+              <div class="space-y-2">${designRowsHtml}</div>
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
+              <select onchange="changeOrderStatus('${escapeHtml(order.code)}', this.value)"
+                class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 text-slate-800 outline-none">
+                <option value="QUEUED" ${order.status === 'QUEUED' ? 'selected' : ''}>In Queue</option>
+                <option value="PRINTING" ${order.status === 'PRINTING' ? 'selected' : ''}>Printing</option>
+                <option value="READY" ${order.status === 'READY' ? 'selected' : ''}>Ready</option>
+              </select>
+
+              <button type="button" onclick="markReadyAndNotifyWhatsApp('${escapeHtml(order.code)}')"
+                class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition">
+                <span>✅ Siap &amp; Notify WA</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function requestDeleteCustomerOrder(orderCode) {
+      state.confirmDeleteOrderCode = orderCode;
+      renderAdminOrders();
+    }
+
+    function cancelDeleteCustomerOrder() {
+      state.confirmDeleteOrderCode = null;
+      renderAdminOrders();
+    }
+
+    async function confirmDeleteCustomerOrder(orderCode) {
+      state.confirmDeleteOrderCode = null;
+      state.orders = state.orders.filter(o => o.code !== orderCode);
+      updateAdminBadgeCount();
+      renderAdminOrders();
+      if (window.cloudBackend && window.cloudBackend.ready) {
+        await window.cloudBackend.deleteOrder(orderCode);
+      }
+      showToast(`Order #${orderCode} berjaya dipadam!`, 'info');
+    }
+
+    async function changeOrderStatus(orderCode, newStatus) {
+      const order = state.orders.find(o => o.code === orderCode);
+      if (!order) return;
+      order.status = newStatus;
+      updateAdminBadgeCount();
+      renderAdminOrders();
+      if (window.cloudBackend && window.cloudBackend.ready) {
+        await window.cloudBackend.updateOrderStatus(orderCode, newStatus);
+      }
+      showToast(`Status #${orderCode} ditukar ke ${newStatus}`, 'info');
+    }
+
+    async function markReadyAndNotifyWhatsApp(orderCode) {
+      const order = state.orders.find(o => o.code === orderCode);
+      if (!order) return;
+
+      await changeOrderStatus(orderCode, 'READY');
+
+      const phoneIntl = normalizePhone(order.customerPhone);
+      const designsList = Array.isArray(order.designs) && order.designs.length > 0 ? order.designs : [order];
+      const namesLabel = designsList.map(d => d.childName).join(', ');
+      const fulfillmentMsg = order.fulfillmentMethod === 'DELIVERY'
+        ? `Kami akan uruskan delivery ke: ${order.deliveryAddress}.`
+        : `Untuk pickup, boleh ambil di: [isi lokasi pickup].`;
+      const msg = `Hai ${order.customerName}! Sticker nama *${namesLabel}* (#${order.code}) dari *CALLAS DESIGN* sudah SIAP dicetak! ${fulfillmentMsg} Terima kasih!`;
+      window.open(`https://wa.me/${phoneIntl}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function openReceiptViewer(orderCode) {
+      const order = state.orders.find(o => o.code === orderCode);
+      if (!order || !order.receiptImageData) return;
+      document.getElementById('receiptModalTitle').textContent = `Resit #${order.code} (${order.customerName} — RM ${order.price})`;
+      document.getElementById('receiptModalImg').src = order.receiptImageData;
+      document.getElementById('receiptViewerModal').classList.remove('hidden');
+    }
+
+    function closeReceiptViewer() {
+      document.getElementById('receiptViewerModal').classList.add('hidden');
+    }
+
+    // 14. STAFF CATALOG & PAYMENT QR SETTINGS
+    async function handleCustomCharacterUpload(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('newCharNameInput');
+      const catInput = document.getElementById('newCharCategoryInput');
+      const fileInput = document.getElementById('newCharFileInput');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = async function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 280;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const pngData = canvas.toDataURL('image/png');
+
+          const newChar = {
+            id: 'char-' + Date.now(),
+            name: nameInput.value.trim(),
+            category: catInput.value,
+            visible: true,
+            isCustomImage: true,
+            imageData: pngData
+          };
+
+          state.customCharacters.push(newChar);
+          if (window.cloudBackend && window.cloudBackend.ready) {
+            await window.cloudBackend.saveCustomCharacter(newChar);
+          }
+
+          nameInput.value = '';
+          fileInput.value = '';
+          renderCategoryTabs();
+          renderCharacterGrid();
+          renderAdminCharacterList();
+          showToast(`Karakter "${newChar.name}" ditambah ke katalog!`, 'success');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAdminCharacterList() {
+      const listEl = document.getElementById('adminCharacterList');
+      const countEl = document.getElementById('catalogCountLabel');
+      if (!listEl) return;
+
+      const all = [...BUILTIN_CHARACTERS, ...state.customCharacters];
+      if (countEl) countEl.textContent = `${all.length} karakter`;
+
+      listEl.innerHTML = all.map(c => {
+        const visual = c.isCustomImage
+          ? `<img src="${c.imageData}" alt="${escapeHtml(c.name)}" class="w-12 h-12 object-contain mx-auto" />`
+          : `<div class="w-12 h-12 mx-auto">${c.svg}</div>`;
+        const isCustom = !BUILTIN_CHARACTERS.some(b => b.id === c.id);
+
+        return `
+          <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col items-center justify-between gap-2 text-center">
+            ${visual}
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">${escapeHtml(c.name)}</div>
+              <div class="text-[10px] text-slate-500">${escapeHtml(c.category)}</div>
+            </div>
+            ${isCustom ? `
+              <button type="button" onclick="deleteCustomCharacterItem('${escapeHtml(c.id)}')"
+                class="w-full py-1 px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold">
+                Padam
+              </button>
+            ` : `<span class="text-[10px] font-bold text-slate-400">Bawaan Sistem</span>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteCustomCharacterItem(charId) {
+      state.customCharacters = state.customCharacters.filter(c => c.id !== charId);
+      if (window.cloudBackend && window.cloudBackend.ready) {
+        await window.cloudBackend.deleteCustomCharacter(charId);
+      }
+      renderCategoryTabs();
+      renderCharacterGrid();
+      renderAdminCharacterList();
+      showToast('Karakter dipadam dari katalog.', 'info');
+    }
+
+    async function savePaymentQrSettings(event) {
+      event.preventDefault();
+      const accountName = document.getElementById('qrAccountNameInput').value.trim() || 'CALLAS DESIGN';
+      const fileInput = document.getElementById('qrImageFileInput');
+      const file = fileInput.files && fileInput.files[0];
+
+      const commitSave = async (qrDataUrl) => {
+        state.paymentSettings = {
+          accountName,
+          qrImageData: qrDataUrl
+        };
+        renderPaymentQrDisplays();
+        if (window.cloudBackend && window.cloudBackend.ready) {
+          await window.cloudBackend.savePaymentSettings(state.paymentSettings);
+        }
+        fileInput.value = '';
+        showToast('Tetapan QR bayaran berjaya disimpan!', 'success');
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const maxDim = 650;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            commitSave(canvas.toDataURL('image/png'));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        await commitSave(state.paymentSettings.qrImageData || '');
+      }
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
